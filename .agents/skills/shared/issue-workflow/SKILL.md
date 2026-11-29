@@ -190,6 +190,20 @@ reason. It never lets two workers edit the same state concurrently: hand over
 write ownership first, or use separately authorized isolation. Retain thread A's
 mapping and duties until closed; changing a display name never transfers them.
 
+## From a discussion to an Issue
+
+Use the destination project's published channel. On GitHub, Q&A suits a usage
+question and Ideas suits an open design choice. A reproducible bug or a bounded
+feature can go straight to the repository's Issue form. With Discussions off,
+use the project's existing support channel or Issues.
+
+The maintainer following a design discussion summarizes the decision, reason
+and remaining questions there. Search existing Issues first. If implementation
+is agreed, link an existing Issue or create one with scope, acceptance and the
+discussion URL. Reply to the discussion with the Issue link. For a resolved
+usage question, mark the helpful answer when permitted. Record enduring changes
+in the project document that owns the behavior.
+
 ## Writing conventions
 
 Use [development-writing](../development-writing/SKILL.md) for the common

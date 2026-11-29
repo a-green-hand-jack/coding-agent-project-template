@@ -735,6 +735,25 @@ class TargetOmissionTests(unittest.TestCase):
 
 class UpgradeLatestLayoutTests(UpgradeFromAnOlderReleaseTests):
 
+    def test_upgrade_preserves_project_feedback_destinations(self):
+        for name, url in (("issues-only", None),
+                          ("discussions", "https://github.com/example/product/discussions"),
+                          ("support", "https://example.org/support")):
+            with self.subTest(channel=name):
+                project = self.project(self.old, own=True, name=name)
+                chooser = project / ".github/ISSUE_TEMPLATE/config.yml"
+                if url is None:
+                    chooser.unlink(missing_ok=True)
+                else:
+                    chooser.write_text(f"blank_issues_enabled: false\ncontact_links:\n"
+                                       f"  - name: Contact us\n    url: {url}\n    about: Project help\n")
+                before = chooser.read_bytes() if chooser.exists() else None
+                result = subprocess.run(["bash", str(SCRIPT), self.candidate], cwd=project,
+                                        text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(chooser.read_bytes() if chooser.exists() else None, before)
+                self.assertTrue((project / ".github/ISSUE_TEMPLATE/bug.yml").is_file())
+
     def test_missing_markdown_dependency_refuses_before_plan_or_source_writes(self):
         root = self.project(self.old, own=True)
         before = files_of(root)

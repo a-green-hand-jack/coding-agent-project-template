@@ -194,6 +194,16 @@ mechanical part.
 An upgrade is complete only when the downstream project can explain which template
 capabilities it adopted and which it intentionally kept different.
 
+## Preserve project feedback channels
+
+Review changes to the destination README and Issue chooser with the maintainer's
+existing contact links, forms and blank-issue policy in view. Keep local support
+URLs and check the target repository's Discussions setting. Add a link to its
+own forum only if enabled; keep Issues or the project's chosen channel available
+when disabled. An explicitly named upstream template feedback link is for
+template questions. Verify the rendered README and New issue chooser after
+integration into the destination default branch.
+
 ## Backfill a missing template record
 
 A repository adopted before `v0.1.5` records its adopted release only in its

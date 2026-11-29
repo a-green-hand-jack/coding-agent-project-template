@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 讨论 coding-agent-project-template 模板本身
+    url: https://github.com/a-green-hand-jack/coding-agent-project-template/discussions
+    about: 上游模板的用法和设计。副本中的产品问题请使用副本自己的 Issues 或 Discussions。
