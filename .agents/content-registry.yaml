@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-  version: v0.1.45
+  version: v0.1.46
 writing:
   language: "中文"
   issue_sections: "最终目标, 实现哲学, 现状和问题, 怎么办, 验收, 不做"
@@ -976,7 +976,7 @@ entries:
     summary: "Implement, debug and refactor code with behavior-focused evidence."
     status: active
     source: {"url": "https://github.com/unclebob/ub-mode", "note": "Independently written selective adaptation"}
-    updated: 2026-11-05
+    updated: 2026-11-29
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/issue-workflow/
@@ -1529,10 +1529,10 @@ entries:
     kind: document
     scope: template
     owner: template-maintainers
-    summary: "Chinese historical Issue, PR, comment and commit excerpts and proposed rewrites from writing-cases-20261028."
+    summary: "Chinese historical Issue, PR, comment and commit excerpts and proposed rewrites, including a later CLI authoring example."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "DEVELOPMENT_WRITING_EXAMPLE.md"}
-    updated: unknown
+    updated: 2026-11-29
     supersedes: []
     superseded_by: []
   - path: Dockerfile

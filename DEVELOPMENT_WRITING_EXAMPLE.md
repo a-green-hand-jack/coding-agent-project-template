@@ -81,6 +81,21 @@ PR #102 的 Dispatch：
 
 **改善点：**先建立审阅者关心的问题，再给技术细节和证据边界。与 PR #102 的事实矛盾不同，这属于阅读顺序优化。
 
+### 后续案例 · PR #210 和 #211 的命令行写作入口
+
+2026-11-29 的两次发布提供了一组可复核的例子。PR #210 创建时，模板已经有
+`Change`、`Validation`、`Evidence` 三个标题。实际通过 CLI 提交的正文写了变更和验证，却漏掉了标题。
+因此 #211 改了起草入口，让 CLI 从仓库的 PR 模板取正文。下面是用现有栏目回述这次改动的写法。
+[当时的模板](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/43698f5c66933227a811a3a0a838d6983fd16bba/.github/PULL_REQUEST_TEMPLATE.md) · [PR #210](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/210)
+
+> **验证**　任务是从命令行写一份发布 PR。在候选提交 `bf906f3` 上运行
+> `writing.py draft pr`，对照草稿和模板，再用 `gh pr view 211 --json body --jq .body` 检查实际提交的正文。
+>
+> **证据**　草稿与模板逐字节一致。PR #211 的线上正文保留了新版的「变更、验证、证据」三个标题。
+> 这证明这一次发布使用该入口后交付了预期格式。要判断其他任务中的 agent 会不会自行选择这个入口，还需要那些任务的执行记录。
+
+[候选提交的起草实现](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/bf906f36e405acce0acd8689f53cee637a6ad2fb/.agents/scripts/shared/writing.py) · [PR #211](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/211)
+
 ## 3. Comment：新增事实要能改变当前判断
 
 ### 历史原文：PR #117 的候选复核评论节选

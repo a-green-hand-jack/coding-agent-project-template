@@ -1,37 +1,26 @@
 # Release notes
 
-## v0.1.45 — 网页与命令行使用同一份写作引导
+## v0.1.46 — 核对指令是否在任务中生效
 
 ### 版本变化
 
-Bug、Feature 和模板反馈现在按仓库声明的顺序显示六个栏目，每栏一个问题。
-维护者在一处修改共用提示，仅为需要不同问法的栏目填写覆盖项。Q&A 与 Ideas
-各有分类表单，PR 有三个中文栏目。评论、commit 和发布说明也有对应草稿。
+`engineering-change` 增加了一种验收方法。声称 skill 或指令改变了 agent 行为时，先指出目标任务和预期动作，再核对指令如何到达当次执行，以及最终产物是否满足任务要求。
 
 ### 用户影响
 
-| 从哪里写 | 从哪里取引导 |
-| --- | --- |
-| GitHub 网页 | 选择 Issue 类型、PR 或 Discussion 分类后直接填写 |
-| 命令行或 agent | 在仓库根目录运行 `python3 .agents/scripts/shared/writing.py draft pr` 等命令，填写草稿后交给 Git 或 gh |
-| 模板维护者 | 在配置中更新共用问题，运行 `writing.py sync --write` 刷新已采用生成方式的表单 |
+审阅者可以沿用 PR 的「验证」「证据」栏区分两件事：读取、调用或当轮输入可以说明指令到达；实际动作或产物可以说明任务完成情况。无法观察的环节记为未知。判断是否有改善时，再与可比较的旧结果对照。
 
 ### 验证与边界
 
-对照网页表单文件与 CLI 草稿的栏目顺序和提示；独立夹具覆盖改一次共用问题、
-下游使用不同语言及栏目、保留自定义表单，以及关闭讨论时只使用 Issue 的场景。
-GitHub 仓库开关由项目维护者管理。使用 CLI 的 Python 环境需已安装 PyYAML。
+中文案例对照两次公开发布：#210 的正文漏掉了已有标题，#211 通过 CLI 从仓库模板起草，线上正文保留三个标题。该例可以用草稿与模板的文件对比以及 GitHub 上的 PR 正文复核。下游历史快照用于检查共享文件的升级影响，本次未在下游开展新的 agent 行为实验。
 
-### Upgrading a project from v0.1.44
+### Upgrading a project from v0.1.45
 
-1. 运行升级预览，保留本项目的 `writing` 配置及已有表单。决定是否采用新的写作模板，
-   按项目语言审阅 PR、评论、commit、Release 和两种 Discussion 表单。关闭 Discussions
-   的项目可省略分类表单。
-2. 采用自动生成 Issue 表单时，按本项目栏目调整 `.github/issue-writing.yml`，
-   把已有表单中的本地字段和元数据合并到配置中；无法映射的自定义表单继续独立维护。
-   按写作入口运行同步，审阅变更，验证草稿。继续独立维护表单的项目可直接读取它们。
+**Command only.**
 
-[写作入口](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.45/.agents/skills/shared/development-writing/SKILL.md#draft-a-record) · [完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.44...v0.1.45)
+先运行 `bash .agents/scripts/shared/upgrade-template.sh --check v0.1.46` 查看本项目的升级计划。共享 skill 按现有升级机制处理；中文案例属于模板仓库专属文档。
+
+[中文案例](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.46/DEVELOPMENT_WRITING_EXAMPLE.md) · [PR #210](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/210) · [PR #211](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/211) · [版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.45...v0.1.46)
 
 ## Starting from this template
 
