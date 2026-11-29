@@ -40,7 +40,8 @@ references where the PR resolves work. For a template release, replace the
 previous-tag placeholder and retain the numbered upgrade steps or command-only
 marker described in release-doc-audit.
 
-Maintainers change a common Issue question once under `prompts`. A form's
+Maintainers change a common Issue question once under `prompts`. When the project omits `writing.issue_sections`, the order of
+the prompt keys determines generated field order. A form's
 `overrides` replaces only the named question. Run
 `python3 .agents/scripts/shared/writing.py sync --write` and review the generated
 diff; `sync` without flags checks for drift. Keep independently maintained forms

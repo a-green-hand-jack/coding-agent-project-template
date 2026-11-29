@@ -138,7 +138,7 @@ class CredentialTests(unittest.TestCase):
         (self.root / "credentials.yaml").write_text(PROJECT, encoding="utf-8")
         (self.root / ".project/credentials").mkdir(parents=True)
         (self.root / ".project/credentials/shared.env").symlink_to(self.shared)
-        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "init", "-q", "-b", "dev"], cwd=self.root, check=True)
 
     def run_script(self, name: str, *arguments: str) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(["bash", f".agents/scripts/shared/{name}", *arguments], cwd=self.root,

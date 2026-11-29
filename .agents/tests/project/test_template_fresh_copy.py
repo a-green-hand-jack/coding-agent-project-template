@@ -55,6 +55,13 @@ class CopiedRepositoryTests(unittest.TestCase):
                                 check=True, capture_output=True, text=True)
         self.assertEqual(result.stdout.count("### "), 3)
 
+    def test_writing_checks_pass_after_removing_the_optional_declaration(self):
+        registry = self.copy / ".agents/content-registry.yaml"
+        text = registry.read_text()
+        registry.write_text(text[:text.index("writing:")] + text[text.index("default_scope:"):])
+        result = self.run_tests("test_template_writing")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_the_release_comparisons_skip_instead_of_failing(self) -> None:
         result = self.run_tests("discover", "-v", "-s", ".agents/tests/project",
                                 "-p", "test_template_upgrade_release.py")

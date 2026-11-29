@@ -318,9 +318,8 @@ For each shared candidate:
 1. Search this repository's Issues and PRs, open and closed, for the same change
    and reuse it when found.
 2. With explicit authorization, confirm repository visibility (the template is public), then open one Issue
-   per candidate with the templates in `.github/ISSUE_TEMPLATE/` (`feature.yml`:
-   Problem, Scope and design, Acceptance evidence; `bug.yml` for a defect in a
-   template script). State the generic practice, its parameters and adaptation
+   per candidate using the development-writing entry point (`writing.py draft issue/feature`
+   or `writing.py draft issue/bug` for a template defect). State the generic practice, its parameters and adaptation
    points, the destination (`shared/` or `shared_with_adaptation`;
    `memory/shared/` or `memory/project/`), the number and independence of
    adopters as counts, and the compatibility and cleanup impact. The Issue may

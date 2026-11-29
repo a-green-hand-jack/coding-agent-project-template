@@ -38,8 +38,9 @@ bash .agents/scripts/shared/check-development.sh
 bash .agents/scripts/shared/check-shells.sh
 ```
 
-在 `main` 上首次 setup 已经处理分支模型；只有需要改分支名、补推 `dev` 或更换 remote 时
-才手工运行 `bash .agents/scripts/shared/init-branches.sh`。`diagnose-environment.sh` 报告
+本地在 `main` 上执行 setup 会调用分支初始化；初始化命令失败时 setup 返回非零；缺少 `gh` 时会提示 Git 分支已就绪、GitHub 默认分支待设置。
+用 `BRANCH_MODEL_REMOTE` 和 `BRANCH_MODEL_BRANCH` 选择目标（默认 `origin/dev`），
+也可单独运行 `bash .agents/scripts/shared/init-branches.sh`。`diagnose-environment.sh` 报告
 缺失的工具和修复命令。
 
 ## 这个项目怎么跑
@@ -62,7 +63,7 @@ bash .agents/scripts/shared/check-shells.sh
 
 运行产生的状态不写回产品树或仓库根目录：日志、receipt、构建产物和临时文件进入被
 Git 忽略的 `.project/`（`state/`、`runs/`、`artifacts/`、`manifest/`）。“验证与检查”
-命令如下，模板自带测试只有模板仓库才跑：
+命令如下，原样副本仍包含并运行模板自测，依赖模板发布历史的用例可跳过。完成采用、移除模板专属测试后，改跑本项目测试：
 
 ```bash
 bash .agents/scripts/shared/check-development.sh   # registry、链接、skill 前置段和索引
@@ -82,7 +83,7 @@ PyYAML、markdown-it-py 的解释器；细节见 `DEV.md` 的“验证策略”�
 | `Dockerfile` | 产品面 | 可选的容器构建入口，占位运行命令 |
 | `install.sh` | 产品面 | 可选的安装入口，占位安装策略 |
 | `.dockerignore` | 产品面 | 容器构建上下文边界，排除开发面 |
-| `assets/` | 产品输入 | 大资产的稳定逻辑入口和 manifest；机器相关软链接在 `.project/` |
+| `assets/` | 产品输入 | 大资产的稳定逻辑入口和 manifest；本机软链接在 `assets/<name>` |
 | `.project/` | worktree 本地状态 | 运行记录、日志、receipt、临时产物；被 Git 忽略 |
 | `.agents/` | coding agent 开发面 | execution、tests、memory、knowledge、skills、scripts，各分 shared/project |
 | `AGENTS.md` | coding agent 入口 | 三个平面、规则链和上下文约定；各级目录的 `AGENTS.md` 补充本级规则 |
@@ -101,8 +102,8 @@ PyYAML、markdown-it-py 的解释器；细节见 `DEV.md` 的“验证策略”�
 
 项目运行产生的状态不写进仓库外的未知位置：状态位于 worktree 下被忽略的 `.project/`，
 必须可见、可定位、可迁移。大资产放在外部存储；仓库内保留 `assets/MANIFEST.yaml` 的
-稳定条目，机器相关软链接由 setup 写入被忽略的 `.project/assets.links`，并说明来源、
-版本、checksum 和可重建性。
+稳定条目，记录来源、版本、checksum 和可重建性。维护者将本机目标写入被忽略的
+`.project/assets.links`，setup 读取映射，在 `assets/<name>` 创建软链接。
 
 凭据不进入仓库。采用模板后由 `llm-credentials` 建立根目录的 `credentials.yaml`，项目
 需要哪些凭据只按名字登记在那里；值只通过 `.project/credentials/` 中指向设备共享文件

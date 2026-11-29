@@ -164,7 +164,7 @@ example assets or project-specific memory and knowledge.
    or worktree-local state. In a repository that had only `main`, `dev` is
    created by the maintainer with `init-branches.sh` after the adoption merges;
    until then `diagnose-environment.sh` reports the three branch-model checks
-   (local `dev`, `origin/dev`, GitHub default branch) as expected warnings,
+   (local integration branch, selected push destination and GitHub default branch) as expected warnings,
    and they do not fail the adoption.
 7. Report adopted files, adapted files, preserved files, validation evidence and
    unresolved decisions. Leave commit and PR publication to the user's workflow.

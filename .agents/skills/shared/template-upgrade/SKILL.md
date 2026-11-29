@@ -17,7 +17,7 @@ downstream repository with the template tree or merge template history into it.
 
 ## The upgrade command
 
-`bash .agents/scripts/shared/upgrade-template.sh [--check] [--resolved PATH]... <TARGET_TAG>`
+The target tag’s `upgrade-template.sh [--check] [--resolved PATH]... TARGET_TAG`
 does the mechanical part of steps 1, 2 and 5:
 
 - It reads the followed template from the registry (step 1) and fetches both
@@ -64,23 +64,37 @@ target's change counts as applied, and a file resolved by hand in another way
 is accepted with `--resolved <path>` (the registry too) once no conflict marker
 is left. Never edit the followed version by hand.
 
-Run the target release's complete command directory, including
-`content_registry.py`, even when the repository already has an older command. Old
-commands cannot recognize the newer registry format and can write an unreadable
-mixture; a source older than the target's `minimum_upgrade_source` is refused, so
-upgrade it through the releases in between or adopt the template again. Install
-the target command's declared `markdown-it-py` dependency before planning. A
-repository without the command also runs the target copy, cloning the followed
-template's repository (`<TEMPLATE_URL>`, the `repository` read in step 1, and
-`<name>`, its last path component):
+### Run the target release command
+
+Use the complete command directory from the requested tag for both preview and
+application. From the downstream root set `TEMPLATE_URL` to the followed
+repository (for a derived template, `template.upstream.repository`) and
+`TARGET_TAG` to its release tag. In Bash:
 
 ```bash
-clone=.project/state/template-upgrade/<name>.git
-[ -d "$clone" ] || git clone -q --bare <TEMPLATE_URL> "$clone"
-mkdir -p .project/state/template-upgrade/target-command
-git -C "$clone" archive <TARGET_TAG> .agents/scripts/shared | tar -x -C .project/state/template-upgrade/target-command
-bash .project/state/template-upgrade/target-command/.agents/scripts/shared/upgrade-template.sh <TARGET_TAG>
+(
+  set -euo pipefail
+  : "${TEMPLATE_URL:?set the followed repository URL}" "${TARGET_TAG:?set the release tag}"
+  git check-ref-format "refs/tags/$TARGET_TAG"
+  name=${TEMPLATE_URL%/}
+  name=${name##*/}
+  cache=".project/state/template-upgrade/${name%.git}.git"
+  commands=".project/state/template-upgrade/commands/$TARGET_TAG"
+  mkdir -p "$commands"
+  if [[ ! -f "$cache/HEAD" ]]; then git init -q --bare "$cache"; fi
+  if ! git -C "$cache" rev-parse --verify --quiet "refs/tags/$TARGET_TAG^{commit}" >/dev/null; then
+    git -C "$cache" fetch --no-tags "$TEMPLATE_URL" "refs/tags/$TARGET_TAG:refs/tags/$TARGET_TAG"
+  fi
+  git -C "$cache" archive "refs/tags/$TARGET_TAG" .agents/scripts/shared | tar -x -C "$commands"
+  bash "$commands/.agents/scripts/shared/upgrade-template.sh" --check "$TARGET_TAG"
+)
 ```
+
+After reviewing a successful preview, run the same extracted command with
+`bash ".project/state/template-upgrade/commands/$TARGET_TAG/.agents/scripts/shared/upgrade-template.sh" "$TARGET_TAG"`.
+Use the project's Python with the target command's declared dependencies. If
+the recorded version predates the target's `minimum_upgrade_source`, use
+template-adoption to reconcile the project directly against the target release.
 
 ## Light path
 
@@ -246,9 +260,7 @@ git history and the release tags it follows, and
    in place.
 
 The registry's `minimum_upgrade_source` names the oldest release an upgrade still
-supports. A repository older than that cannot be upgraded mechanically: upgrade it
-step by step through the releases named in each release note, or adopt the template
-again. The command refuses such a source instead of leaving content at old paths.
+supports. A repository older than that adopts the target template again. The command refuses such a source instead of leaving content at old paths.
 
 The backfilled value is the release the repository **adopted**. Step 5 of the
 procedure later moves it to the target tag; list the backfill in the report with
