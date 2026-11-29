@@ -1,70 +1,26 @@
 # Release notes
 
-本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.1.41:RELEASE_NOTES.md`）。
-基于本模板创建的项目维护自己的发布说明，不复制此历史。
+## v0.1.43 — 从提问到可交付的 Issue
 
-## v0.1.42 — 2026-11-24
+采用模板的项目现在有四个反馈入口。使用问题进入 Q&A，开放方案进入 Ideas；
+可复现缺陷和范围明确的需求直接进入 Bug、Feature 表单。维护者总结讨论决定后，
+将来源和后续 Issue 双向关联。模板仓库已启用 Discussions，Q&A 支持标记答案。
 
-两个来自同一个私有下游仓库的报告，在同一处收口：**从模板复制出来的仓库，首推就该拿到
-真实可信的 CI 结果**。一个是模板自有测试要求只有模板才有的 release tag（#198），另一个是
-按量计费跑不起来时每次推送都留下一个看不出原因的红色运行（#199）。
+| 反馈来自哪里 | 反馈应该到哪里 |
+| --- | --- |
+| 模板使用者讨论模板设计 | 模板的 Discussions，已采纳的工作进入模板 Issues |
+| 下游用户反馈产品问题 | 下游自己的 Issues、Discussions 或已有支持渠道 |
 
-- **发布比较按归属判断，而不是按 tag 数量。** 模板自有测试现在只在“这就是模板仓库”时
-  比较发布（`origin` 与 registry 的 `template.repository` 一致），并且只认“自己的 registry
-  声明了这个版本”的 tag。模板仓库里缺 tag **仍然失败**；复制出来的仓库里这些比较 skip，
-  并打印需要的 `git fetch --tags` 命令。实测一次复制品：180 项中 39 项 skip、0 项失败，
-  而改动前正是这 39 项把首推判红。
-- **workflow 容忍取不到 tag。** `git fetch --depth=1 origin '+refs/tags/*:refs/tags/*'` 在
-  origin 没有任何 tag 时静默退出 1（git 2.56 实测，无 stderr），所以只改测试不够。现在它会
-  打印 `no tag on origin yet: the template release comparisons skip` 并继续。
-- **托管 CI 跑不起来是可记录的状态。** `issue-workflow` 的 `<CI>` 新增
-  `adopted-but-unavailable`：保留 workflow，用 `gh workflow disable template-check.yml`
-  让推送不再产生从未启动的运行，Actions 恢复后 `gh workflow enable template-check.yml`
-  即可，本地检查始终是合并门槛。
-- **诊断直接指出这件事。** `diagnose-environment.sh` 读最近一次 `template-check.yml` 运行：
-  没有任何 job 就说明托管 CI 没跑起来，并打印上面的命令与该槽位值；job 失败则指向
-  `gh run view <id> --log-failed`；`gh` 不可用、未认证或没有运行记录时跳过，且从不因为这条
-  检查失败。
-- **起步手续先定 CI。** `## Starting from this template` 第 3 步把首推前的三选一写清
-  （`no` 删文件 / `yes` 确认 Actions 可用 / `adopted-but-unavailable` 停掉跑不起来的运行），
-  并说明不必等 adoption 清理完成才推。
+New issue 中的上游链接以模板全名标明目的地，刚复制的项目也能区分两类反馈。
 
-### 升级时的行为
+### Upgrading a project from v0.1.42
 
-三个共享文件（`diagnose-environment.sh`、`issue-workflow`、`template-adoption`）按常规替换，
-其余是模板自有内容。
+1. 运行升级命令的 `--check`，核对项目 README、Issue 选择页和本地支持渠道。
+2. 保留已有表单、联系链接和空白 Issue 策略。已启用 Discussions 的项目可添加本项目讨论区的绝对 URL；未启用的项目继续使用自己的 Issues。应用升级并检查项目首页与 New issue 的目的地。
 
-一个必须说清的边界：#198 的修复**不会通过升级**到达“原样拷贝、尚未采用”的仓库——这些测试
-登记为 `scope: template`，升级恰好跳过这一范围。这类仓库要么重新拷贝
-`.agents/tests/project/test_template_support.py` 与 `test_template_fresh_copy.py` 及两处
-改动，要么按 `template-adoption` 完成采用（它本来就会删掉模板自有测试）。已完成采用的项目
-本来就没有这些测试，不受影响。
+升级验收覆盖三种既有配置：仅 Issues、本项目 Discussions 和自定义支持站。三者运行实际升级命令后均保留原入口；本地套件 181 项通过，内容登记与 Shell 检查通过。
 
-### Upgrading a project from v0.1.41
-
-**Command only.**
-
-升级后 `diagnose-environment.sh` 会多一行“最近一次 template-check 运行”；`<CI>` 槽位多了
-`adopted-but-unavailable` 这个可选值，已填 `yes`/`no` 的项目不用改。
-
-### 验证与范围
-
-本地检查：模板自有测试 180 项通过、`check-development.sh` 通过（127 条登记）、
-`check-shells.sh` 通过（11 个文件）、CI 在三个 PR 上通过。实测三件事：复制品跑完整套
-workflow 步骤全绿（39 项 skip）；本仓库全部执行并通过；`origin` 指向模板但没有 tag 的
-clone 仍按预期失败。
-
-发布前下游风险检查（只读）：本版只改三个共享文件与一个可选 workflow 的措辞，没有 schema、
-布局或 registry 字段变化；计费场景没有在真实失败的仓库上演示，提示由夹具覆盖。
-
-### 参考
-
-- 问题：[#198](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/198)、
-  [#199](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/199)
-- PR：[#200](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/200)、
-  [#201](https://github.com/a-green-hand-jack/coding-agent-project-template/pull/201)
-- 前序版本：[v0.1.41](https://github.com/a-green-hand-jack/coding-agent-project-template/releases/tag/v0.1.41)（Issue/PR 表单作为可 review 的项目文件）
-- [版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.41...v0.1.42)
+实施背景及跟进见[设计讨论](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions/203)、[工作计划](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/204)和[版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.42...v0.1.43)。
 
 ## Starting from this template
 
@@ -100,6 +56,7 @@ clone 仍按预期失败。
 5. 修改 `README.md`、`USER.md` 中的项目占位内容；`DEV.md` 保留时一并改（v0.1.35 起
    下游可以删除它）。产品树不是 `src/` 时，在 `AGENTS.md` 的“三个平面”和 `README.md`
    的目录表中写明。
+   检查本仓库的 Discussions 开关和 New issue 选择页。启用讨论时把 README 和联系入口指向本项目；关闭时保留自己的 Issues 或支持渠道。
 6. 删掉模板专用内容：registry 标 `scope: template` 的文件、本文档里的模板发布历史和这一节，
    换成项目自己的发布说明。
 7. 让 coding agent 先读取 `AGENTS.md`、`.agents/AGENTS.md` 和当前 Issue，再开始修改；

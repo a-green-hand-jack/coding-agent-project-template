@@ -175,6 +175,18 @@ example assets or project-specific memory and knowledge.
 The destination repository remains the authority for its product and project
 history; this template supplies a development control plane, not a new product.
 
+## Choose feedback channels
+
+Read the destination README and existing issue chooser. Check the target with
+`gh repo view OWNER/REPO --json url,hasDiscussionsEnabled`. Preserve its
+support links, forms and blank-issue policy. With Discussions enabled, link
+the destination's own Discussions URL from the README and, if desired, add it
+to `contact_links` in `.github/ISSUE_TEMPLATE/config.yml`. Use a concrete
+absolute URL for the chooser. With Discussions off, keep Issues or the local
+support channel discoverable. A fresh copy's upstream template link is named
+for the template; remove or relabel it when adapting. Open the destination
+README and New issue chooser and check where each link goes.
+
 ## Development catalog adoption
 
 Adopt the six shared/project category skeletons and their real relative CLAUDE

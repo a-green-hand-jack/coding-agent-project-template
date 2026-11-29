@@ -6,6 +6,20 @@
 环境变量、输出位置和故障处理。不要把 coding agent 的内部规则写在这里，
 也不要把项目开发讨论复制到这里。
 
+## 选择反馈入口
+
+先看页面左上角的仓库名。反馈下游产品时，从该产品所在仓库进入。
+
+| 你要做的事 | 在当前仓库从哪里开始 | 何时有结果 |
+| --- | --- | --- |
+| 问“从 release tag 创建项目后怎样升级？” | Discussions → Q&A | 提问者或维护者标记能解决问题的回答。 |
+| 讨论“多个维护者是否需要一个版本看板？” | Discussions → Ideas | 维护者总结选择及理由；需要实施时回帖给出 Issue。 |
+| 报告“运行升级命令后已有反馈链接消失” | Issues → New issue → Bug | 给出版本、复现步骤、预期和实际结果。 |
+| 提出“在升级输出中列出需审阅的链接”，并能说明验收方式 | Issues → New issue → Feature | 维护者确认范围后即可排期。 |
+
+仓库没有 Discussions 标签时，按本项目 README 的联系说明提问，也可以进入本仓库的 Issues。
+本模板上游接收有关**模板自身**的提问和设计建议。[模板上游讨论区](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions)
+
 ## 选择模板版本
 
 普通使用从 GitHub 的 **Use this template** 开始，它使用默认分支的最新版本。

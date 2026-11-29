@@ -13,6 +13,13 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 调度器。采用模板前先明确自己的用户、交付物、核心概念和非目标，再按这些概念组织
 产品；已有测试不因采用模板而统一搬迁。
 
+## 提问、讨论和反馈
+
+在当前仓库顶部打开 **Discussions → Q&A** 提使用问题，打开 **Ideas** 讨论还有选择空间的方案。
+可复现的缺陷走 **Issues → New issue → Bug**，目标和验收条件明确的需求走 **Feature**。
+如果当前仓库没有 Discussions 标签，请使用它自己的 Issues 或维护者公布的反馈渠道。
+[查看例子与反馈入口](USER.md#选择反馈入口) · [讨论上游模板本身](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions)
+
 ## 快速开始
 
 前置条件：Git；`gh` 已登录，仓库已有 `origin`（在 `main` 上首次运行 setup 会幂等
