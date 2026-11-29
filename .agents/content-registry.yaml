@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-  version: v0.1.44
+  version: v0.1.45
 writing:
   language: "中文"
   issue_sections: "最终目标, 实现哲学, 现状和问题, 怎么办, 验收, 不做"
@@ -108,6 +108,10 @@ policy: {
       {
         "pattern": "PULL_REQUEST_TEMPLATE.md",
         "reason": "Standard entrypoint or established external format."
+      },
+      {
+        "pattern": "DISCUSSION_TEMPLATE",
+        "reason": "GitHub discussion category form directory."
       },
       {
         "pattern": "ISSUE_TEMPLATE",
@@ -1261,6 +1265,109 @@ entries:
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".env.example"}
     updated: unknown
+    supersedes: []
+    superseded_by: []
+  - path: .agents/scripts/shared/writing.py
+    id: writing-cli
+    kind: code
+    scope: shared
+    owner: template-maintainers
+    summary: "Draft from the local writing sources and synchronize opt-in Issue forms."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    supersedes: []
+    superseded_by: []
+  - path: .agents/tests/project/test_template_writing.py
+    id: writing-tests
+    kind: code
+    scope: template
+    owner: template-maintainers
+    summary: "Verify one prompt per section, synchronized GitHub forms and local drafts."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    supersedes: []
+    superseded_by: []
+  - path: .github/issue-writing.yml
+    id: issue-writing
+    kind: document
+    scope: project
+    owner: project-maintainers
+    summary: "Maintain common Issue prompts and type-specific overrides."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    supersedes: []
+    superseded_by: []
+  - path: .github/DISCUSSION_TEMPLATE/q-a.yml
+    id: discussion-questions
+    kind: document
+    scope: project
+    owner: project-maintainers
+    summary: "Guide a question in the repository Q&A category."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    supersedes: []
+    superseded_by: []
+  - path: .github/DISCUSSION_TEMPLATE/ideas.yml
+    id: discussion-ideas
+    kind: document
+    scope: project
+    owner: project-maintainers
+    summary: "Guide open design choices in the repository Ideas category."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    supersedes: []
+    superseded_by: []
+  - path: .agents/skills/shared/development-writing/templates/comment.md
+    id: writing-comment
+    kind: document
+    scope: shared_with_adaptation
+    owner: template-maintainers
+    summary: "Adapt the comment prompts to the local writing language and format."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    adaptation: "Review this editable authoring template in the destination language."
+    supersedes: []
+    superseded_by: []
+  - path: .agents/skills/shared/development-writing/templates/commit.txt
+    id: writing-commit
+    kind: document
+    scope: shared_with_adaptation
+    owner: template-maintainers
+    summary: "Adapt the commit prompts to the local writing language and format."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    adaptation: "Review this editable authoring template in the destination language."
+    supersedes: []
+    superseded_by: []
+  - path: .agents/skills/shared/release-doc-audit/templates/release.md
+    id: writing-release
+    kind: document
+    scope: shared_with_adaptation
+    owner: template-maintainers
+    summary: "Adapt the release prompts to the local writing language and format."
+    status: active
+    source: unknown
+    updated: 2026-11-29
+    optional: true
+    upgrade: review
+    adaptation: "Review this editable authoring template in the destination language."
     supersedes: []
     superseded_by: []
   - path: .github/ISSUE_TEMPLATE/config.yml

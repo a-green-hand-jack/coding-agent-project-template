@@ -1,0 +1,23 @@
+prompts:
+  最终目标: 完成后，用户能做什么？
+  实现哲学: 哪项取舍应该指导实现？
+  现状和问题: 什么场景下出现了什么问题？
+  怎么办: 准备怎样解决？
+  验收: 从哪个入口看到什么结果就算完成？
+  不做: 哪些工作超出本次范围？
+forms:
+  bug:
+    name: Bug
+    description: 报告可以复现的缺陷
+    overrides:
+      现状和问题: 在哪个版本执行哪些步骤会得到什么错误结果？
+  feature:
+    name: Feature
+    description: 提出范围和验收条件明确的需求
+  template-feedback:
+    name: Template feedback
+    description: 反馈影响下游项目的模板问题，请隐去私有信息
+    overrides:
+      实现哲学: 为什么这项改变适用于多个采用模板的项目？
+      现状和问题: 在哪个模板版本和哪类下游项目中可以复现什么现象？
+      怎么办: 怎样在兼顾已有项目迁移的前提下修正模板？

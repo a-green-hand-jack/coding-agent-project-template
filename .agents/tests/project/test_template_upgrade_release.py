@@ -754,6 +754,30 @@ class UpgradeLatestLayoutTests(UpgradeFromAnOlderReleaseTests):
                 self.assertEqual(chooser.read_bytes() if chooser.exists() else None, before)
                 self.assertTrue((project / ".github/ISSUE_TEMPLATE/bug.yml").is_file())
 
+    def test_upgrade_keeps_independent_writing_sources(self):
+        root = self.project(self.old, own=True)
+        registry = root / REGISTRY
+        local = catalog.loads(registry.read_text())
+        local["writing"] = {"language": "English", "issue_sections": "Impact, Reproduction"}
+        registry.write_text(catalog.dumps(local))
+        pr = root / ".github/PULL_REQUEST_TEMPLATE.md"
+        pr.write_text("## Local review\n")
+        bug = root / ".github/ISSUE_TEMPLATE/bug.yml"
+        bug.write_text("name: Bug\ndescription: Local bug\nbody:\n  - type: textarea\n"
+                       "    attributes: {label: Impact, description: 'Who is affected?'}\n")
+        discussion = root / ".github/DISCUSSION_TEMPLATE/q-a.yml"
+        discussion.unlink(missing_ok=True)
+        result = subprocess.run(["bash", str(SCRIPT), self.candidate], cwd=root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(local["writing"], catalog.loads(registry.read_text())["writing"])
+        self.assertFalse(discussion.exists())
+        for record, expected in (("pr", "## Local review\n"),
+                                 ("issue/bug", "### Impact\n\n<!-- Who is affected? -->\n")):
+            actual = subprocess.check_output([sys.executable, ".agents/scripts/shared/writing.py",
+                                             "draft", record], cwd=root, text=True)
+            self.assertEqual(actual, expected)
+
     def test_missing_markdown_dependency_refuses_before_plan_or_source_writes(self):
         root = self.project(self.old, own=True)
         before = files_of(root)

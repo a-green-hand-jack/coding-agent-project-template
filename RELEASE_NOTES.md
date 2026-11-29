@@ -1,28 +1,37 @@
 # Release notes
 
-## v0.1.44 — 外部贡献和版本维护
+## v0.1.45 — 网页与命令行使用同一份写作引导
 
-上一版接通了 Discussions 和 Issues。本版补上反馈被采纳后的两条路径：
-贡献者如何从自己的 fork 提交修订，以及维护者如何看版本进度、定位回归并选择仓库设置。
+### 版本变化
 
-| 谁在使用 | 从哪里开始 |
+Bug、Feature 和模板反馈现在按仓库声明的顺序显示六个栏目，每栏一个问题。
+维护者在一处修改共用提示，仅为需要不同问法的栏目填写覆盖项。Q&A 与 Ideas
+各有分类表单，PR 有三个中文栏目。评论、commit 和发布说明也有对应草稿。
+
+### 用户影响
+
+| 从哪里写 | 从哪里取引导 |
 | --- | --- |
-| 外部贡献者 | 在 README 打开 fork 指南，配置 upstream、建立贡献分支并更新同一个 PR。 |
-| 版本维护者 | 在开发指南按 Milestone 查看交付范围，按 Assignee 找执行者，按阻塞关系决定顺序。 |
-| 排查回归的人 | 用已知好坏提交与同一检查运行 bisect，在修复分支上 revert 后重新验证。 |
+| GitHub 网页 | 选择 Issue 类型、PR 或 Discussion 分类后直接填写 |
+| 命令行或 agent | 在仓库根目录运行 `python3 .agents/scripts/shared/writing.py draft pr` 等命令，填写草稿后交给 Git 或 gh |
+| 模板维护者 | 在配置中更新共用问题，运行 `writing.py sync --write` 刷新已采用生成方式的表单 |
 
-开发指南同时给出仅本地验收、服务端要求检查的配置条件，以及 CODEOWNERS、
-安全告警、私下报告、Wiki、Pages、Packages 与 Codespaces 各自的维护责任和用户入口。
+### 验证与边界
 
-### Upgrading a project from v0.1.43
+对照网页表单文件与 CLI 草稿的栏目顺序和提示；独立夹具覆盖改一次共用问题、
+下游使用不同语言及栏目、保留自定义表单，以及关闭讨论时只使用 Issue 的场景。
+GitHub 仓库开关由项目维护者管理。使用 CLI 的 Python 环境需已安装 PyYAML。
 
-1. 运行升级预览。README 和开发指南由项目维护者审阅，在自己的贡献分支、版本管理和 CI 约定中选用适用段落。没有 DEV.md 的项目可以把需要的指引放入已有贡献指南。
-2. 从 README 检查贡献入口、目标分支及反馈渠道。托管规则和服务只在项目决定采用后配置。
+### Upgrading a project from v0.1.44
 
-在本地独立的上游仓库与 fork 上完成两次贡献分支推送；bisect 找到预置的坏提交，
-revert 后原检查恢复通过。这次 fork 演练覆盖 Git 操作，GitHub 发布使用模板仓库自己的发布 PR。
+1. 运行升级预览，保留本项目的 `writing` 配置及已有表单。决定是否采用新的写作模板，
+   按项目语言审阅 PR、评论、commit、Release 和两种 Discussion 表单。关闭 Discussions
+   的项目可省略分类表单。
+2. 采用自动生成 Issue 表单时，按本项目栏目调整 `.github/issue-writing.yml`，
+   把已有表单中的本地字段和元数据合并到配置中；无法映射的自定义表单继续独立维护。
+   按写作入口运行同步，审阅变更，验证草稿。继续独立维护表单的项目可直接读取它们。
 
-[工作计划](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/204) · [版本管理与贡献](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/207) · [治理与分发](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/208) · [完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.43...v0.1.44)
+[写作入口](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.45/.agents/skills/shared/development-writing/SKILL.md#draft-a-record) · [完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.44...v0.1.45)
 
 ## Starting from this template
 

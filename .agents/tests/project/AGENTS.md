@@ -16,4 +16,5 @@ Keep repository-owned content here; reuse scope is recorded independently in the
 - [test_template_support.py](test_template_support.py) — Which tags are the template's own releases and whether this checkout is the template repository, shared by the tests that compare releases.
 - [test_template_upgrade.py](test_template_upgrade.py) — Template-only regression checks for upgrade.
 - [test_template_upgrade_release.py](test_template_upgrade_release.py) — Template-only regression checks for upgrade release.
+- [test_template_writing.py](test_template_writing.py) — Verify one prompt per section, synchronized GitHub forms and local drafts.
 <!-- registry-index:end -->

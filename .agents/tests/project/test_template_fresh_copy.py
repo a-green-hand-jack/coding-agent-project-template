@@ -48,6 +48,13 @@ class CopiedRepositoryTests(unittest.TestCase):
         return subprocess.run([sys.executable, "-m", "unittest", *arguments], cwd=self.copy,
                               env=environment, text=True, capture_output=True, check=False)
 
+    def test_new_copy_can_check_and_draft_its_forms(self) -> None:
+        command = [sys.executable, ".agents/scripts/shared/writing.py"]
+        subprocess.run(command + ["sync"], cwd=self.copy, check=True)
+        result = subprocess.run(command + ["draft", "discussion/q-a"], cwd=self.copy,
+                                check=True, capture_output=True, text=True)
+        self.assertEqual(result.stdout.count("### "), 3)
+
     def test_the_release_comparisons_skip_instead_of_failing(self) -> None:
         result = self.run_tests("discover", "-v", "-s", ".agents/tests/project",
                                 "-p", "test_template_upgrade_release.py")

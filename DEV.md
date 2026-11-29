@@ -33,14 +33,10 @@ thinking level；已明确提供的选择不重复询问，缺少任何一项时
 明确范围、责任和交付，不因单纯复用重复确认。子 Issue、依赖和可选父集成分支的
 验收与交付关系见该 skill。
 
-Issue、PR、评论与 commit 的阅读职责、正文维护和证据边界统一见
-[`development-writing`](.agents/skills/shared/development-writing/SKILL.md)，
-四类可迁移正反例在其 references。本仓库后续 commit 信息也使用中文，不强制
-Conventional Commits 前缀；下游可在该 skill 的末尾适配段声明自己的 commit 语言
-或格式，未声明语言时沿用已有语言，不改变共享英文文本。
-[真实中文对照](DEVELOPMENT_WRITING_EXAMPLE.md) 保留已认可案例的历史原文、建议
-改写和事实待核对状态，属于本模板示例，下游不复制。范围变更更新 Issue 正文，
-最终实现变更更新 PR 标题和正文，重要决定在评论中保留；写作不增加提交或发送授权。
+撰写 Issue、PR、Discussion、评论、commit 或 Release 时，从
+[写作入口](.agents/skills/shared/development-writing/SKILL.md#draft-a-record) 选择类型。
+[中文对照案例](DEVELOPMENT_WRITING_EXAMPLE.md) 展示实际改写。项目的写作语言和 Issue
+栏目顺序在 `.agents/content-registry.yaml` 的 `writing` 中维护。
 
 实现依赖与验收依赖分开记录。接口固定且可以独立推进的部分可以提前开发，
 但须在上游合并后同步目标分支并完成集成验收；真实 blocked-by 不得绕过，混合
@@ -439,11 +435,7 @@ template:
 
 ## 发布
 
-发布正文面向读者独立讲清楚项目背景、比较起点、核心变化、证据与边界，以及如何
-使用、升级或获取成果。按用户影响组织内容，用有图注的流程图、对照表或真实
-结果帮助理解；参考资料保留 Issue、PR、前版、固定代码和完整 compare 链接，
-正文不能依靠读者点开它们才能理解。不同发布对象和小发布的取舍见
-[`release-doc-audit`](.agents/skills/shared/release-doc-audit/SKILL.md) 及其类型参考。
+发布正文从写作入口的 `release` 草稿开始。发布前按 [release-doc-audit](.agents/skills/shared/release-doc-audit/SKILL.md) 检查版本、升级步骤和页面渲染。
 
 本仓库的[中文图文发布草稿](RELEASE_EXAMPLE.md) 展示 v0.1.20 到 PR #114 的实际
 变化，图源和静态图在 `.github/release-examples/`；它们属于模板专属 human 示例，

@@ -1,34 +1,46 @@
+# Generated from .github/issue-writing.yml and writing.issue_sections.
 name: Feature
-description: Propose a bounded product or development change
+description: 提出范围和验收条件明确的需求
 body:
-  - type: markdown
-    attributes:
-      value: >-
-        Write in the repository's declared language, and start the body with the
-        declared `issue_sections` (最终目标、实现哲学、现状和问题、怎么办、验收、不做) in
-        `.agents/content-registry.yaml`; the fields below are prompts for that
-        body, not a replacement for it. The common principles are in the
-        [development writing guide](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/dev/.agents/skills/shared/development-writing/SKILL.md).
-        Keep the body understandable without links; use links for evidence.
-        Scale the detail to the problem.
-  - type: textarea
-    id: problem
-    attributes:
-      label: Problem
-      description: What concrete problem should this change solve?
-    validations:
-      required: true
-  - type: textarea
-    id: scope
-    attributes:
-      label: Scope and design
-      description: What is in scope, and what is deliberately outside it?
-    validations:
-      required: true
-  - type: textarea
-    id: acceptance
-    attributes:
-      label: Acceptance evidence
-      description: Which entrypoint, conditions and expected evidence establish completion? Define when any conditional real run is required; do not silently remove an unresolved requirement.
-    validations:
-      required: true
+- type: textarea
+  id: section-1
+  attributes:
+    label: 最终目标
+    description: 完成后，用户能做什么？
+  validations:
+    required: true
+- type: textarea
+  id: section-2
+  attributes:
+    label: 实现哲学
+    description: 哪项取舍应该指导实现？
+  validations:
+    required: true
+- type: textarea
+  id: section-3
+  attributes:
+    label: 现状和问题
+    description: 什么场景下出现了什么问题？
+  validations:
+    required: true
+- type: textarea
+  id: section-4
+  attributes:
+    label: 怎么办
+    description: 准备怎样解决？
+  validations:
+    required: true
+- type: textarea
+  id: section-5
+  attributes:
+    label: 验收
+    description: 从哪个入口看到什么结果就算完成？
+  validations:
+    required: true
+- type: textarea
+  id: section-6
+  attributes:
+    label: 不做
+    description: 哪些工作超出本次范围？
+  validations:
+    required: true

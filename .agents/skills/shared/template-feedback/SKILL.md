@@ -27,19 +27,10 @@ capability or cross-project improvement in the template itself.
    Reuse the existing Issue when it describes the same underlying problem.
 3. Open an Issue in the template repository with its feedback form
    (`.github/ISSUE_TEMPLATE/template-feedback.yml`, "Template feedback") when the
-   template repository has one; otherwise write the body with the same items:
-   - template version and the kind of downstream repository ("a private
-     downstream repository" or "a public downstream repository"); name the
-     repository only when it is public and its maintainer agrees;
-   - concrete reproduction steps and expected behavior;
-   - observed behavior and evidence;
-   - why the change is cross-project rather than local;
-   - a proposed general rule or interface, if known;
-   - compatibility, migration and cleanup impact.
-   The template's Issue forms are prompts for that body; the body still follows
-   the template's declared `issue_sections` (`issue-workflow`, "Writing
-   conventions"). File one Issue per problem: a bundled report cannot be
-   classified, scheduled or closed on its own.
+   template repository has one; otherwise write the body with the sections
+   required by the target's writing guide. Use the same form for web and CLI
+   drafts. File one Issue per problem so each can be classified, scheduled and
+   closed independently.
 4. Keep downstream work moving with a local workaround only when it is clearly
    marked as temporary and linked to the upstream Issue.
    The template repository is public: never include downstream private content,

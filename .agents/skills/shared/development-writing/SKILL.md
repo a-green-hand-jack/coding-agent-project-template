@@ -1,6 +1,6 @@
 ---
 name: development-writing
-description: Write or revise Issues, PRs, comments and commit messages around reader decisions, current facts and traceable evidence.
+description: Write or revise Issues, PRs, discussions, comments, commits and releases using the repository writing templates.
 ---
 
 # Development writing
@@ -11,6 +11,43 @@ kind of text. Release preparation and its rendered-page/version checks remain
 in [release-doc-audit](../release-doc-audit/SKILL.md), which uses the common
 principles below. Writing or reviewing never authorizes a commit, send, push,
 PR, merge or publication.
+
+## Draft a record
+
+From the repository root, use Python with PyYAML installed (activate the project
+environment if needed). Choose the record you intend to publish.
+
+| Record | Argument to `writing.py draft` | Edit the guidance here |
+| --- | --- | --- |
+| Issue | `issue/bug`, `issue/feature`, `issue/template-feedback` | For generated forms, the registry's `writing.issue_sections` orders the headings and `.github/issue-writing.yml` defines their prompts. Independently owned forms remain editable in `.github/ISSUE_TEMPLATE/`. |
+| PR | `pr` | `.github/PULL_REQUEST_TEMPLATE.md` |
+| Discussion | `discussion/q-a`, `discussion/ideas` | The matching category slug in `.github/DISCUSSION_TEMPLATE/`. |
+| Comment | `comment` | This skill's `templates/comment.md`; a short reply can be one sentence. |
+| Commit | `commit` | This skill's `templates/commit.txt`; a short change can use the title alone. |
+| Release | `release` | The release-doc-audit skill's `templates/release.md`; apply its version checks. |
+
+GitHub opens its native forms and PR template in the browser. For a terminal
+draft, for example:
+
+```bash
+python3 .agents/scripts/shared/writing.py draft issue/bug > .project/state/issue-body.md
+```
+
+Fill in the draft, remove the guidance comments and pass the edited file to
+the appropriate `gh` command with `--body-file` (Releases use `--notes-file`).
+For commits use `git commit --cleanup=strip -F FILE`. Preserve closing Issue
+references where the PR resolves work. For a template release, replace the
+previous-tag placeholder and retain the numbered upgrade steps or command-only
+marker described in release-doc-audit.
+
+Maintainers change a common Issue question once under `prompts`. A form's
+`overrides` replaces only the named question. Run
+`python3 .agents/scripts/shared/writing.py sync --write` and review the generated
+diff; `sync` without flags checks for drift. Keep independently maintained forms
+out of the source's `forms` mapping. The generator refuses to replace unmarked
+files. To opt in, first reconcile local fields, metadata and language, then move
+the reviewed old form aside and generate its replacement. Projects using only
+their own forms can use `draft` without adopting the generator.
 
 ## Common principles
 
@@ -38,18 +75,6 @@ PR, merge or publication.
 - Keep secrets, private data, machine paths and raw private logs out of public
   prose and artifacts. Preserve existing authorization, redaction and
   acceptance rules; writing quality cannot replace them.
-
-## What each record must do
-
-Include the information needed for this task, without manufacturing empty
-sections. Keep project templates and required machine-readable markers intact.
-
-| Record / reader's question | Information to supply | Maintenance and common pitfall |
-| --- | --- | --- |
-| Issue: What problem, scope and completion are we agreeing to? | Concrete trigger and consequence, goal, constraints/tradeoffs, in/out scope, executable acceptance with entrypoint, conditions and expected evidence. Separate implementation and acceptance dependencies where relevant. | Update the body when scope/acceptance changes and retain important decisions in comments. “Applicable real run” without an applicability rule leaves a decision unresolved. |
-| PR: What will this final change do, and can I merge it? | Before/after behavior, reason for the implementation, final scope, applicable Issue/fixed code/results, checks and evidence boundaries, related defects fixed. | Rewrite title and body around the final implementation when it changes. Preserve important decisions in comments; do not leave an abandoned plan or conflicting Dispatch as current fact. |
-| Comment: What new fact changes my judgment or next action? | New result or decision first, impact, exact baseline/head/run and conditions when relevant, evidence and next action with an owner when responsibility is unclear. | Add material changes rather than repeat unchanged status. Correct a mistaken earlier claim explicitly; keep its history. “Current release” and debugging chronology obscure a durable conclusion. |
-| Commit: What coherent change does this history entry identify? | Title states the actual behavior/rule change; body explains motivation, constraints and applicable references when the title/diff alone would not. | Match the message to the final diff before committing. Do not rewrite existing history merely to improve prose. “Update docs” identifies a topic, not the change; a full PR acceptance report is usually unnecessary. |
 
 Current bodies and chronological comments serve different purposes: update an
 Issue's agreed scope and a PR's final behavior, while recording significant
