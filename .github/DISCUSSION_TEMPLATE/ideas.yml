@@ -1,0 +1,29 @@
+body:
+- type: textarea
+  id: decision
+  attributes:
+    label: 待决定的问题
+    description: 希望大家共同决定什么？
+  validations:
+    required: true
+- type: textarea
+  id: context
+  attributes:
+    label: 背景
+    description: 为什么现在需要做这个决定？
+  validations:
+    required: true
+- type: textarea
+  id: options
+  attributes:
+    label: 选项与取舍
+    description: 可行方案各有什么得失？
+  validations:
+    required: true
+- type: textarea
+  id: feedback
+  attributes:
+    label: 征求意见
+    description: 希望参与者重点回答什么？
+  validations:
+    required: true

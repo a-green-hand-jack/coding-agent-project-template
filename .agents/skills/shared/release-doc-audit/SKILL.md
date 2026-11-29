@@ -52,17 +52,17 @@ one (`v0.4.0`).
 
 ## Prepare the narrative
 
+Start with `writing.py draft release` from development-writing. The editable
+section prompts live in this skill's `templates/release.md`. Adapt the sketch
+to the release surface, retaining the required upgrade marker for templates.
+
 1. Establish the audience, release claim and comparison baseline. Name the
    previous version and exact candidate commit, what the release covers and
    what it does not. Select the relevant emphasis from
    [release types](references/release-types.md); small releases can use a few
    connected paragraphs and one useful visual rather than a large form.
-2. Apply the common reader order to the release: the claim and necessary project
-   background;
-   the prior situation; the most consequential changes with examples; evidence
-   and what it establishes; how to use, upgrade or obtain the deliverable;
-   limitations and next steps. Organize by user consequence, not commit order.
-   Explain release-specific terms and causal connections in prose.
+2. Follow the project's release template. Group related changes by their
+   consequence for readers and explain release-specific terms in context.
 3. Support each substantive claim with inspected artifacts or recorded checks.
    State commands/method, version or run identity, conditions, outcome and limits
    where relevant. Separate historical acceptance from checks of the final

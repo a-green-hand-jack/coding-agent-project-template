@@ -1,0 +1,22 @@
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 目标
+    description: 你想完成什么？
+  validations:
+    required: true
+- type: textarea
+  id: attempts
+  attributes:
+    label: 已尝试
+    description: 你已经试过什么？
+  validations:
+    required: true
+- type: textarea
+  id: question
+  attributes:
+    label: 问题
+    description: 你具体卡在哪里？
+  validations:
+    required: true

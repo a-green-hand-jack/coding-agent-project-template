@@ -196,10 +196,8 @@ Working rules for this session:
   authorization is not fresh approval. Preserve the summary/evidence through
   migration, add no waiting window or consumer, and record forced client replies
   as runtime limits rather than claiming the underlying queue was changed.
-- Use .agents/skills/shared/development-writing/SKILL.md for Issues, PRs,
-  comments and commit messages. Keep current bodies aligned with agreed scope
-  and final behavior; retain important decisions in comments and identify the
-  head/run behind evidence. Writing guidance never authorizes sending or committing.
+- Select the record type in .agents/skills/shared/development-writing/SKILL.md
+  and draft from its listed source. Drafting never authorizes publication.
 PROMPT
 if [[ -n "$language" ]]; then
   cat <<PROMPT

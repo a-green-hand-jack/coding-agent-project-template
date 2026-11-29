@@ -194,6 +194,13 @@ mechanical part.
 An upgrade is complete only when the downstream project can explain which template
 capabilities it adopted and which it intentionally kept different.
 
+## Review writing templates
+
+Keep project-owned forms, prompts, language and headings. Review new optional
+sources together with the matching form diffs. To adopt generated forms follow
+development-writing, “Draft a record”; independent local forms are valid.
+Select discussion templates only for categories the destination uses.
+
 ## Preserve project feedback channels
 
 Review changes to the destination README and Issue chooser with the maintainer's

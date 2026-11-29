@@ -14,8 +14,7 @@ summaries and message cadence. Its
 `references/acceptance-scenarios.md` reviews their shared boundary without
 claiming fixture review proves a real exchange.
 
-`development-writing/` owns the common writing principles and four development
-record types; `references/four-cases.md` holds transferable weak/rewrite examples.
+`development-writing/` routes all record types to their authoring templates and owns the common principles; `references/four-cases.md` holds transferable weak/rewrite examples.
 Concrete historical cases stay outside shared packages.
 
 `release-doc-audit/` covers release writing, rendered visual review and the

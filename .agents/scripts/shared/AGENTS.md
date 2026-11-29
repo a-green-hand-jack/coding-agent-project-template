@@ -16,4 +16,5 @@ Shared may be empty; do not generalize project implementations just to fill it.
 - [setup-worktree.sh](setup-worktree.sh) — Initialize worktree-local state, asset links and project setup.
 - [teardown-worktree.sh](teardown-worktree.sh) — Check retirement preconditions and migrate local state.
 - [upgrade-template.sh](upgrade-template.sh) — Apply reviewed template upgrades with schema and identity-aware path migration.
+- [writing.py](writing.py) — Draft from the local writing sources and synchronize opt-in Issue forms.
 <!-- registry-index:end -->
