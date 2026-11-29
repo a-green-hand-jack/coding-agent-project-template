@@ -754,6 +754,25 @@ class UpgradeLatestLayoutTests(UpgradeFromAnOlderReleaseTests):
                 self.assertEqual(chooser.read_bytes() if chooser.exists() else None, before)
                 self.assertTrue((project / ".github/ISSUE_TEMPLATE/bug.yml").is_file())
 
+    def test_documented_preview_uses_target_command_with_an_old_cache(self):
+        root = self.project(self.old, own=True)
+        cache = root / ".project/state/template-upgrade/template.git"
+        cache.parent.mkdir(parents=True)
+        git("init", "--bare", str(cache), cwd=root)
+        git("fetch", "--no-tags", str(self.template), f"refs/tags/{self.old}:refs/tags/{self.old}", cwd=cache)
+        guide = (self.template / ".agents/skills/shared/template-upgrade/SKILL.md").read_text()
+        preview = guide.split("### Run the target release command", 1)[1].split("```bash\n", 1)[1].split("```", 1)[0]
+        env = {**os.environ, "TEMPLATE_URL": str(self.template), "TARGET_TAG": self.candidate}
+        before = files_of(root)
+        result = subprocess.run(["bash", "-c", preview], cwd=root, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Light path:", result.stdout)
+        self.assertEqual(files_of(root), before)
+        cmd = root / ".project/state/template-upgrade/commands" / self.candidate / ".agents/scripts/shared/upgrade-template.sh"
+        self.assertEqual(cmd.read_bytes(), (self.template / ".agents/scripts/shared/upgrade-template.sh").read_bytes())
+        subprocess.run(["bash", str(cmd), self.candidate], cwd=root, env=env, check=True, capture_output=True)
+        self.assertEqual(catalog.loads((root / REGISTRY).read_text())["template"]["version"], self.candidate)
+
     def test_upgrade_keeps_independent_writing_sources(self):
         root = self.project(self.old, own=True)
         registry = root / REGISTRY

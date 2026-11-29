@@ -26,9 +26,7 @@ printf '%s\n' "$root" > "$state/home"
 } > "$state/worktree.env"
 
 if [[ "${SKIP_BRANCH_INIT:-0}" != 1 && "${CI:-}" != true && "${GITHUB_ACTIONS:-}" != true && "$branch" == main ]]; then
-  if [[ -x .agents/scripts/shared/init-branches.sh ]]; then
-    .agents/scripts/shared/init-branches.sh || echo 'warning: branch model initialization needs attention' >&2
-  fi
+  bash .agents/scripts/shared/init-branches.sh
 fi
 
 [[ -f .env.example ]] || echo 'warning: .env.example is missing' >&2

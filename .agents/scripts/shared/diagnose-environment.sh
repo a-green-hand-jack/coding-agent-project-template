@@ -97,10 +97,16 @@ fi
 remote_id() { sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#^([^/:]+):#\1/#; s#\.git$##; s#/$##' <<<"$1"; }
 template_repo=
 [[ ! -f "$registry" ]] || template_repo=$(sed -n '/^template:/,/^[^[:space:]]/p' "$registry" | sed -n 's/^  repository: *//p' | head -n 1)
-origin_url=$(git remote get-url origin 2>/dev/null || true)
+remote=${1:-${BRANCH_MODEL_REMOTE:-origin}}
+branch=${BRANCH_MODEL_BRANCH:-dev}
+push_url=$(git remote get-url --push --all "$remote" 2>/dev/null) || push_url=
+if [[ "$push_url" == *$'\n'* ]]; then
+  echo "FAIL ambiguous push destination on '$remote'"
+  exit 1
+fi
 if [[ -z "$template_repo" ]]; then
   :
-elif [[ -n "$origin_url" && "$(remote_id "$origin_url")" == "$(remote_id "$template_repo")" ]]; then
+elif [[ -n "$push_url" && "$(remote_id "$push_url")" == "$(remote_id "$template_repo")" ]]; then
   echo 'skip adaptation sections (template repository)'
 else
   while IFS= read -r entry; do
@@ -129,8 +135,8 @@ if [[ -n "$upstream_block" ]]; then
     printf 'FAIL template.upstream in %s needs `repository:` and `version:` lines, indented four spaces\n' "$registry"
     fail=1
   fi
-  if [[ -n "$origin_url" && -n "$template_repo" && "$(remote_id "$origin_url")" != "$(remote_id "$template_repo")" ]]; then
-    printf 'warn %s has template.upstream but origin is not %s: a project made from a derived template records only that template; remove the `upstream:` block\n' "$registry" "$template_repo"
+  if [[ -n "$push_url" && -n "$template_repo" && "$(remote_id "$push_url")" != "$(remote_id "$template_repo")" ]]; then
+    printf 'warn %s has template.upstream but the selected repository differs from %s: a project made from a derived template records only that template; remove the `upstream:` block\n' "$registry" "$template_repo"
   fi
 fi
 
@@ -152,40 +158,39 @@ if [[ -f .dockerignore ]]; then
   done
 fi
 
-# While a repository adopts the template from a branch other than main, dev
-# exists neither here nor on origin: the maintainer creates it with
-# init-branches.sh after the adoption merges (template-adoption step 6), so the
-# three branch-model checks only warn. Once dev exists anywhere they fail again.
-local_dev=0 origin_dev=0
-git show-ref --verify --quiet refs/heads/dev && local_dev=1
-git remote get-url origin >/dev/null 2>&1 && git ls-remote --exit-code --heads origin dev >/dev/null 2>&1 && origin_dev=1
+local_branch=0
+remote_branch=0
+git show-ref --verify --quiet "refs/heads/$branch" && local_branch=1
+[[ -n "$push_url" ]] && git ls-remote --exit-code --heads "$push_url" "refs/heads/$branch" >/dev/null 2>&1 && remote_branch=1
 branch_level=FAIL branch_hint='run .agents/scripts/shared/init-branches.sh'
-if [[ $local_dev == 0 && $origin_dev == 0 && "$(git symbolic-ref --quiet --short HEAD || true)" != main ]]; then
+if [[ $local_branch == 0 && $remote_branch == 0 && "$(git symbolic-ref --quiet --short HEAD || true)" != main ]]; then
   branch_level=warn branch_hint='expected while adopting: the maintainer runs .agents/scripts/shared/init-branches.sh after the adoption merges'
 fi
 branch_problem() { printf '%-4s %s (%s)\n' "$branch_level" "$1" "$branch_hint"; [[ $branch_level == warn ]] || fail=1; }
-if [[ $local_dev == 1 || ( "${GITHUB_ACTIONS:-}" == true && $origin_dev == 1 ) ]]; then
-  printf 'ok   dev branch available\n'
+if [[ $local_branch == 1 || ( "${GITHUB_ACTIONS:-}" == true && $remote_branch == 1 ) ]]; then
+  echo "ok   $branch branch available"
 else
-  branch_problem 'local dev branch'
+  branch_problem "local $branch branch"
 fi
-if [[ $origin_dev == 1 ]]; then
-  printf 'ok   origin/dev branch\n'
+if [[ $remote_branch == 1 ]]; then
+  echo "ok   $remote/$branch branch"
 else
-  branch_problem 'origin/dev branch'
+  branch_problem "$remote/$branch branch"
 fi
 
-if command -v gh >/dev/null 2>&1 && repo_view=$(gh repo view --json visibility,nameWithOwner,defaultBranchRef 2>/dev/null); then
+repo=
+if [[ -n "$push_url" ]] && command -v gh >/dev/null 2>&1 && repo_view=$(gh repo view "$push_url" --json visibility,url,defaultBranchRef 2>/dev/null); then
+  repo=$(jq -er .url <<<"$repo_view")
   visibility=$(jq -r .visibility <<<"$repo_view")
   default_branch=$(jq -r '.defaultBranchRef.name // "unknown"' <<<"$repo_view")
   printf 'ok   repository visibility: %s\n' "$visibility"
-  if [[ "$default_branch" == dev ]]; then
-    printf 'ok   GitHub default branch: dev\n'
+  if [[ "$default_branch" == "$branch" ]]; then
+    echo "ok   GitHub default branch: $branch"
   else
     branch_problem "GitHub default branch: $default_branch"
   fi
 else
-  echo 'skip repository visibility/default branch (gh unavailable or unauthenticated)'
+  echo 'skip repository visibility/default branch (selected repository unavailable)'
 fi
 
 # Hosted CI that cannot start at all (billing, a spending limit, no Actions
@@ -193,19 +198,19 @@ fi
 # state and the command that stops it. CI is a note, never the gate
 # (issue-workflow `<CI>`), so nothing here fails.
 if [[ -f .github/workflows/template-check.yml ]]; then
-  if ! command -v gh >/dev/null 2>&1; then
-    echo 'skip last template-check run: gh is unavailable'
-  elif last=$(gh run list --workflow template-check.yml --limit 1 --json databaseId,conclusion,status \
+  if [[ -z "$repo" ]]; then
+    echo 'skip last template-check run: selected repository unavailable'
+  elif last=$(gh run list --repo "$repo" --workflow template-check.yml --limit 1 --json databaseId,conclusion,status \
        --jq '.[0] | "\(.databaseId) \(.conclusion // .status)"' 2>/dev/null) && [[ -n "$last" ]]; then
     read -r run_id conclusion <<<"$last"
-    jobs=$(gh run view "$run_id" --json jobs --jq '.jobs | length' 2>/dev/null || true)
+    jobs=$(gh run view "$run_id" --repo "$repo" --json jobs --jq '.jobs | length' 2>/dev/null || true)
     if [[ "$jobs" == 0 ]]; then
       printf 'warn template-check run %s has no job: hosted CI could not start (billing or a spending limit)\n' "$run_id"
       echo '     Every push keeps leaving that red check while nothing runs: stop the runs with'
-      echo '     `gh workflow disable template-check.yml` and record issue-workflow <CI> as `adopted-but-unavailable`;'
-      echo '     `gh workflow enable template-check.yml` restores it once Actions can start.'
+      echo "     gh workflow disable template-check.yml --repo $repo (record issue-workflow <CI> as adopted-but-unavailable)"
+      echo "     To restore it when Actions can start: gh workflow enable template-check.yml --repo $repo"
     elif [[ "$conclusion" == failure ]]; then
-      printf 'warn template-check run %s failed: gh run view %s --log-failed\n' "$run_id" "$run_id"
+      printf 'warn template-check run %s failed: gh run view %s --log-failed --repo %s\n' "$run_id" "$run_id" "$repo"
     else
       printf 'ok   last template-check run %s: %s\n' "$run_id" "$conclusion"
     fi

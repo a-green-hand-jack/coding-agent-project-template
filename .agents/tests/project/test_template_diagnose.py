@@ -15,7 +15,7 @@ IDENTITY = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
 GH = """#!/bin/sh
 case "$1 $2" in
   "repo view")
-    echo '{"visibility":"PRIVATE","nameWithOwner":"owner/project","defaultBranchRef":{"name":"main"}}' ;;
+    echo '{"visibility":"PRIVATE","url":"https://github.com/owner/project","defaultBranchRef":{"name":"main"}}' ;;
   "run list")
     echo '7 failure' ;;
   "run view")
@@ -82,6 +82,53 @@ class BranchModelWhileAdoptingTests(unittest.TestCase):
         return subprocess.run(["bash", f".agents/scripts/shared/{name}"], cwd=self.root, env=self.env,
                               capture_output=True, text=True, check=False)
 
+    def test_custom_branch_initializes_only_the_selected_push_repository(self):
+        target = self.root.parent / "fork.git"
+        git("init", "--bare", str(target), cwd=self.root)
+        git("remote", "add", "fork", git("remote", "get-url", "origin", cwd=self.root).strip(), cwd=self.root)
+        git("remote", "set-url", "--push", "fork", str(target), cwd=self.root)
+        self.env.update(BRANCH_MODEL_BRANCH="integration", BRANCH_MODEL_REMOTE="fork",
+                        EXPECTED_PUSH_URL=str(target))
+        gh = self.bin_dir / "gh"
+        gh.write_text("""#!/bin/sh
+case "$1 $2" in
+  'repo view')
+    test "$3" = "$EXPECTED_PUSH_URL" || exit 1
+    case "$*" in
+      *--jq*) echo https://github.com/test/fork ;;
+      *) echo '{"url":"https://github.com/test/fork","visibility":"PRIVATE","defaultBranchRef":{"name":"integration"}}' ;;
+    esac ;;
+  'repo edit') test "$3 $4 $5" = 'https://github.com/test/fork --default-branch integration' ;;
+  *) exit 1 ;;
+esac
+""")
+        for _ in range(2):
+            result = self.run_script("init-branches.sh")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("refs/heads/integration", git("ls-remote", str(target), cwd=self.root))
+        self.assertNotIn("refs/heads/integration", git("ls-remote", "origin", cwd=self.root))
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("ok   fork/integration branch", result.stdout)
+        self.assertIn("ok   GitHub default branch: integration", result.stdout)
+
+    def test_ambiguous_push_destinations_are_refused_before_creation(self):
+        origin = git("remote", "get-url", "origin", cwd=self.root).strip()
+        git("config", "--add", "remote.origin.pushurl", origin, cwd=self.root)
+        git("config", "--add", "remote.origin.pushurl", origin + ".other", cwd=self.root)
+        for script in ("init-branches.sh", "diagnose-environment.sh"):
+            result = self.run_script(script)
+            self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("refs/heads/dev", git("show-ref", cwd=self.root))
+        self.assertNotIn("refs/heads/dev", git("ls-remote", origin, cwd=self.root))
+
+    def test_setup_fails_when_github_default_branch_cannot_be_set(self):
+        git("switch", "main", cwd=self.root)
+        git("merge", "--ff-only", "feat/adopt-template", cwd=self.root)
+        result = self.run_script("setup-worktree.sh")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("worktree initialized", result.stdout)
+
     def test_branch_checks_warn_before_dev_exists(self) -> None:
         result = self.run_script("diagnose-environment.sh")
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -116,8 +163,8 @@ class BranchModelWhileAdoptingTests(unittest.TestCase):
         result = self.run_script("diagnose-environment.sh")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("warn template-check run 7 has no job: hosted CI could not start", result.stdout)
-        self.assertIn("`gh workflow disable template-check.yml`", result.stdout)
-        self.assertIn("`adopted-but-unavailable`", result.stdout)
+        self.assertIn("gh workflow disable template-check.yml --repo https://github.com/owner/project", result.stdout)
+        self.assertIn("adopted-but-unavailable", result.stdout)
 
     def test_a_failed_job_points_at_the_log(self) -> None:
         self.set_gh_runs(STEP_FAILED)

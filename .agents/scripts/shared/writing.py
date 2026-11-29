@@ -36,7 +36,8 @@ def form_path(directory, slug):
 def issue_outputs():
     source = read_yaml(GITHUB / "issue-writing.yml")
     registry = read_yaml(Path(".agents/content-registry.yaml"))
-    sections = [s.strip() for s in registry["writing"]["issue_sections"].split(",")]
+    declared = registry.get("writing", {}).get("issue_sections")
+    sections = [s.strip() for s in declared.split(",")] if declared else list(source["prompts"])
     if not all(sections) or len(sections) != len(set(sections)) or set(sections) != set(source["prompts"]):
         raise ValueError("Match the prompt keys to writing.issue_sections before generating forms.")
     outputs = {}

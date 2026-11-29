@@ -1248,8 +1248,7 @@ def main(arguments: list[str]) -> int:
         here, wanted = version_key(source), version_key(floor.group(1))
         if here and wanted and here < wanted:
             raise Failure(f"{target} supports upgrades from {floor.group(1)} and later; this repository records"
-                          f" {source}. Upgrade through the releases in between one at a time, each with the"
-                          f" command of the release it upgrades to ({STATE}), or adopt the template again"
+                          f" {source}. Adopt the template again using template-adoption"
                           " (.agents/skills/shared/template-adoption/)")
     registries = {"before": parse_registry(source_registry), "after": parse_registry(target_registry)}
     registries["after"]["tag"] = target

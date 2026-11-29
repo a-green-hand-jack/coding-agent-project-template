@@ -278,8 +278,7 @@ not-probed`。任何输出都不包含凭据值；格式和检查见
 
 大资产放在外部存储时，在仓库内的 `assets/` 登记稳定逻辑入口，并在
 `assets/MANIFEST.yaml` 登记：用途、来源、版本、checksum、可重建性和删除 worktree
-前的保留要求。机器相关的软链接写在被忽略的 `.project/assets.links` 中，由 setup
-创建；不要提交软链接或其绝对目标路径。
+前的保留要求。维护者把目标映射写入被忽略的 `.project/assets.links`，setup 读取后在 `assets/<name>` 创建软链接；不要提交软链接或其绝对目标路径。
 
 ## Memory 与 knowledge
 
@@ -295,8 +294,7 @@ matter。新增或迁移条目时以 `content-registry.yaml` 为身份、归属�
 
 ## 分支模型与仓库可见性
 
-模板采用 `dev` 集成、`main` 发布的双分支模型。新仓库第一次 setup 会在可用的
-GitHub CLI 环境中幂等创建并推送 `dev`，并把 GitHub 默认分支设为 `dev`；也可以
+模板采用 `dev` 集成、`main` 发布的双分支模型。在本地 `main` 分支运行 setup 时会初始化集成分支；设置 `CI=true`、`GITHUB_ACTIONS=true` 或 `SKIP_BRANCH_INIT=1` 可跳过。初始化和诊断使用 `BRANCH_MODEL_REMOTE`（默认 origin）及 `BRANCH_MODEL_BRANCH`（默认 dev），GitHub 设置针对所选 remote 的唯一 push URL；也可以
 显式运行 `bash .agents/scripts/shared/init-branches.sh`。诊断会报告缺失项和修复命令。
 
 采用模板时优先选择 **Private**，直到产品、筛选记录和实验结果准备公开。公开前
@@ -394,9 +392,9 @@ SHA、每条命令的结果和 CI 状态（通过、失败、没运行）写成 
 从模板创建的项目在自己的 registry 里记录它采用的 `template.repository` 与
 `template.version`，并保留自己的 `RELEASE_NOTES.md`，不复制模板的发布历史。
 升级到新的模板版本用 `.agents/skills/shared/template-upgrade/`：
-`bash .agents/scripts/shared/upgrade-template.sh [--check] <TAG>` 按 registry 完成机械部分，
+按[目标版本命令规程](.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)先预览，再用同一份命令按 registry 升级。
 跨过的每个版本（逐个从它自己的 tag 读 `git show <tag>:RELEASE_NOTES.md`）的升级段
-都是 **Command only.** 且没有冲突时走轻量路径，否则以命令的计划为起点走完整流程。
+都是 **Command only.** 且预览无冲突、无手工步骤（`Light path: yes`）时走轻量路径，否则以命令的计划为起点走完整流程。
 模板每个版本的 release notes 都写在该版本的 tag 里，含
 `### Upgrading a project from <上一个 tag>` 段，以 **Command only.** 开头或列出
 手动步骤（`release-doc-audit` 检查）；HEAD 的 `RELEASE_NOTES.md` 只保留当前版本的
