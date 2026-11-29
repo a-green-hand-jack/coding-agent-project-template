@@ -20,6 +20,8 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 如果当前仓库没有 Discussions 标签，请使用它自己的 Issues 或维护者公布的反馈渠道。
 [查看例子与反馈入口](USER.md#选择反馈入口) · [讨论上游模板本身](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions)
 
+外部贡献者可以[从自己的 fork 提交修改](DEV.md#从外部-fork-提交修改)。维护者可以查看[版本管理示例](DEV.md#维护一个版本)和[仓库设置](DEV.md#github-仓库设置)。
+
 ## 快速开始
 
 前置条件：Git；`gh` 已登录，仓库已有 `origin`（在 `main` 上首次运行 setup 会幂等

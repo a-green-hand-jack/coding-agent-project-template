@@ -126,6 +126,91 @@ bash .agents/scripts/shared/new-agent-prompt.sh 123 fix/issue-123-example
 
 Herdr 不可用时应报告阻塞，不能改用当前窗口直接实现。
 
+## 维护一个版本
+
+假设下一版要改进导入体验。父 Issue 记录目标和验收条件，子 Issue 分别实现解析和错误提示。
+需要合并解析器才能做错误定位时，给后者登记 `blocked-by`。在两个子 Issue 的
+**Milestone** 选同一版本，维护者在 Issues → Milestones 可看到该版本剩余事项。
+把实际执行者填入 **Assignee**；协调多个 session 的人仍登记在 Dispatch。
+用 **Label**（例如 `bug`）描述工作性质。版本、负责人和类型可以分别筛选，
+例如在 Issues 输入 `is:open milestone:"下一版" label:bug`。
+
+跨仓库跟进时，在自己的 GitHub Project 中用 **Add item** 引入这些 Issue；
+以 Status 分组做看板，以 Milestone 分组查看版本，Roadmap 使用项目的日期字段。
+计划或验收变化时改原 Issue，看板继续引用它。单仓库也可以只看 milestone。
+
+## 从外部 fork 提交修改
+
+先在目标 GitHub 仓库点 **Fork**。以下示例假定贡献目标是 `dev`。
+把大写的 OWNER、FORK_OWNER、REPO 换成实际值；先确认原仓库的贡献约定和目标分支。
+
+```bash
+git clone https://github.com/FORK_OWNER/REPO.git
+cd REPO
+git remote add upstream https://github.com/OWNER/REPO.git
+git fetch upstream
+git switch -c docs/feedback upstream/dev
+```
+
+编辑文件并运行目标项目的本地检查。用 `git diff` 审阅工作区，按路径
+`git add` 后用 `git diff --cached` 核对本次提交。提交并推到自己的 fork 后开 PR：
+
+```bash
+git commit -m "说明反馈入口"
+git push -u origin docs/feedback
+gh pr create --repo OWNER/REPO --base dev --head FORK_OWNER:docs/feedback
+```
+
+收到审阅意见时在同一分支修改、检查、提交并 `git push`，原 PR 会显示新提交。
+需要同步上游时先 `git fetch upstream`，再在贡献分支合并 `upstream/dev`，
+解决冲突并重新验证。发布和回收由目标仓库的维护者按其约定完成。
+
+## 定位回归和撤回变更
+
+已知旧提交通过、新提交失败，而且每个候选都能执行相同检查时，在干净的诊断副本运行：
+
+```bash
+git bisect start BAD_SHA GOOD_SHA
+git bisect run ./check-import
+git bisect reset
+```
+
+将占位符替换为两个提交，并将命令替换为实际能区分好坏的检查。检查通过返回 0，
+能复现回归返回 1，无法测试的候选返回 125。记录 Git 找到的首个坏提交，
+核对其差异并复现一次，再决定修复或回滚。
+
+已合并到共享分支的普通提交需要撤回时，从当前目标分支创建修复分支，
+执行 `git revert BAD_SHA`，解决冲突后用 `git revert --continue` 完成，
+或用 `git revert --abort` 取消冲突中的操作。执行原本失败的检查后提交回滚 PR。
+若要撤回 merge commit，先查 `git show --no-patch --pretty=%P MERGE_SHA`，
+确认哪个父提交属于需要保留的主线，再选择相应的 `git revert -m <序号> MERGE_SHA`。
+
+## GitHub 仓库设置
+
+| 维护需求 | 由谁设置、在哪里设置 | 怎样判断配置可用 |
+| --- | --- | --- |
+| 本地检查决定合并 | 维护者在项目开发指南记录本地命令。托管 CI 关闭或无法启动时，在目标分支 ruleset 中只选择实际可满足的条件。 | 本地命令通过，PR 可按约定合并；留意悬空的 required check。 |
+| 服务端要求 CI 通过 | 有此要求的下游维护者在 Settings → Rules → Rulesets 为目标分支启用 required status checks，选择最近实际运行的检查。同步调整本项目的合并门槛及 issue-workflow 的本地适配说明。 | 用一个 PR 核对失败会阻止合并、修复后放行。检查名、触发分支及路径过滤均应覆盖受保护 PR；本模板可选 CI 仍由本地检查验收。 |
+| 特定目录需要审阅 | 维护者在默认或目标分支的 `.github/CODEOWNERS` 登记有写权限的负责人，在目标分支规则中要求 code owner review。 | 改动匹配路径的 PR 会请求正确负责人，规则页能看到所需审批。 |
+| 依赖和代码告警 | 维护者按仓库可用功能启用 Dependabot alerts、更新 PR、code scanning 或 secret scanning，指定处理告警的人。 | 在 Security 中核对覆盖范围和告警去向；版本更新使用仓库实际的包生态。 |
+| 私下报告安全问题 | 公开仓库的安全维护者启用 private vulnerability reporting，在安全说明写明私密入口及负责团队。 | 从 Security 页面能找到 Report a vulnerability，报告人可在私下沟通。 |
+
+项目采用 merge queue 时，还应让必需的 Actions 检查响应 `merge_group` 事件；
+仓库管理员负责核对套餐、仓库可见性和权限。当前项目采用哪些约束，写在本仓库的开发说明中。
+
+## 知识、站点和分发
+
+| 用户需要什么 | 维护位置与责任人 | 用户从哪里进入 |
+| --- | --- | --- |
+| 起步、安装、版本配套说明 | 产品维护者更新 README、仓库内文档；发布人把升级步骤写进 Release Notes | 仓库首页和对应版本的 Release |
+| 多人持续编辑的主题索引 | 指定 Wiki 编辑者维护导航、来源和失效链接 | README 链接至本项目 Wiki |
+| 对外文档站 | 文档维护者用 Pages 部署已选来源，检查发布 URL | README 的文档站链接 |
+| 下载固定版本、构建产物 | 发布负责人将文件附到对应 tag 的 Release 并核对下载 | Releases |
+| 供包管理器安装或拉取镜像 | 包维护者选择 Packages 的 registry、命名空间和访问权限 | README 的安装命令和 Packages 页 |
+| 浏览器内一致的开发环境 | 开发环境维护者选择 Codespaces 配置并试跑启动与本地检查 | Code → Codespaces，README 列出运行条件 |
+
+在 README 链接本项目实际维护的入口。更改站点、包或 Wiki 的归属时，同步更新入口与负责人。
+
 ## Worktree 生命周期
 
 每个 worktree 都是独立的工作单元，必须拥有自己的状态根、运行目录、输出目录

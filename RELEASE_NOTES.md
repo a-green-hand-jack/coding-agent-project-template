@@ -1,26 +1,28 @@
 # Release notes
 
-## v0.1.43 — 从提问到可交付的 Issue
+## v0.1.44 — 外部贡献和版本维护
 
-采用模板的项目现在有四个反馈入口。使用问题进入 Q&A，开放方案进入 Ideas；
-可复现缺陷和范围明确的需求直接进入 Bug、Feature 表单。维护者总结讨论决定后，
-将来源和后续 Issue 双向关联。模板仓库已启用 Discussions，Q&A 支持标记答案。
+上一版接通了 Discussions 和 Issues。本版补上反馈被采纳后的两条路径：
+贡献者如何从自己的 fork 提交修订，以及维护者如何看版本进度、定位回归并选择仓库设置。
 
-| 反馈来自哪里 | 反馈应该到哪里 |
+| 谁在使用 | 从哪里开始 |
 | --- | --- |
-| 模板使用者讨论模板设计 | 模板的 Discussions，已采纳的工作进入模板 Issues |
-| 下游用户反馈产品问题 | 下游自己的 Issues、Discussions 或已有支持渠道 |
+| 外部贡献者 | 在 README 打开 fork 指南，配置 upstream、建立贡献分支并更新同一个 PR。 |
+| 版本维护者 | 在开发指南按 Milestone 查看交付范围，按 Assignee 找执行者，按阻塞关系决定顺序。 |
+| 排查回归的人 | 用已知好坏提交与同一检查运行 bisect，在修复分支上 revert 后重新验证。 |
 
-New issue 中的上游链接以模板全名标明目的地，刚复制的项目也能区分两类反馈。
+开发指南同时给出仅本地验收、服务端要求检查的配置条件，以及 CODEOWNERS、
+安全告警、私下报告、Wiki、Pages、Packages 与 Codespaces 各自的维护责任和用户入口。
 
-### Upgrading a project from v0.1.42
+### Upgrading a project from v0.1.43
 
-1. 运行升级命令的 `--check`，核对项目 README、Issue 选择页和本地支持渠道。
-2. 保留已有表单、联系链接和空白 Issue 策略。已启用 Discussions 的项目可添加本项目讨论区的绝对 URL；未启用的项目继续使用自己的 Issues。应用升级并检查项目首页与 New issue 的目的地。
+1. 运行升级预览。README 和开发指南由项目维护者审阅，在自己的贡献分支、版本管理和 CI 约定中选用适用段落。没有 DEV.md 的项目可以把需要的指引放入已有贡献指南。
+2. 从 README 检查贡献入口、目标分支及反馈渠道。托管规则和服务只在项目决定采用后配置。
 
-升级验收覆盖三种既有配置：仅 Issues、本项目 Discussions 和自定义支持站。三者运行实际升级命令后均保留原入口；本地套件 181 项通过，内容登记与 Shell 检查通过。
+在本地独立的上游仓库与 fork 上完成两次贡献分支推送；bisect 找到预置的坏提交，
+revert 后原检查恢复通过。这次 fork 演练覆盖 Git 操作，GitHub 发布使用模板仓库自己的发布 PR。
 
-实施背景及跟进见[设计讨论](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions/203)、[工作计划](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/204)和[版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.42...v0.1.43)。
+[工作计划](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/204) · [版本管理与贡献](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/207) · [治理与分发](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/208) · [完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.43...v0.1.44)
 
 ## Starting from this template
 
