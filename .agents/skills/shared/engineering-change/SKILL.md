@@ -25,6 +25,14 @@ the full authorized outcome rather than treating a smaller edit as the goal.
    detect; when practical, observe the expected failure before the fix. Avoid
    tests that merely mirror implementation. Use other evidence when a useful test
    is not practical, and report its limits.
+
+   When claiming that a skill or instruction changed agent behavior, name the
+   target task and the expected action. For example, a skill may be installed
+   and listed in a session. To check whether it reached the agent on that task,
+   look for a read or invocation in the task trace. For automatic injection,
+   check the actual input for that turn. If delivery is unobservable, record it
+   as unknown. Then inspect the action or artifact against the task criterion.
+   A claim of improvement needs a comparable earlier result.
 5. For refactoring, establish the behavior that must remain, change the structure,
    and verify that behavior still holds. Work in verifiable units while retaining
    responsibility for the complete requested scope.
