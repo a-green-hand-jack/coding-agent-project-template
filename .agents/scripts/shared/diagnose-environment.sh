@@ -219,6 +219,57 @@ if [[ -f .github/workflows/template-check.yml ]]; then
   fi
 fi
 
+if [[ -z "$repo" ]]; then
+  echo 'skip branch protection required_status_checks: selected repository unavailable'
+else
+  repo_slug=$(sed -E 's#^[a-z+]+://[^/]+/##; s#\.git$##; s#/$##' <<<"$repo")
+  protected_branches=(main)
+  [[ "$branch" == main ]] || protected_branches+=("$branch")
+  for protected_branch in "${protected_branches[@]}"; do
+    prot_checks=
+    rules_checks=
+    enforce_admins=false
+    prot_unreadable=0
+    rules_unreadable=0
+
+    prot_rc=0
+    prot_out=$(gh api "repos/$repo_slug/branches/$protected_branch/protection" 2>&1) || prot_rc=$?
+    if [[ $prot_rc == 0 ]]; then
+      if prot_checks=$(jq -r '[(.required_status_checks.checks // [] | .[].context), (.required_status_checks.contexts // [] | .[])] | map(select(type == "string" and length > 0)) | unique[]' <<<"$prot_out" 2>/dev/null); then
+        enforce_admins=$(jq -r '.enforce_admins.enabled // false' <<<"$prot_out" 2>/dev/null || echo false)
+      else
+        prot_checks=
+        prot_unreadable=1
+      fi
+    elif [[ "$prot_out" != *404* && "$prot_out" != *"Branch not protected"* && "$prot_out" != *"Not Found"* ]]; then
+      prot_unreadable=1
+    fi
+
+    rules_rc=0
+    rules_out=$(gh api "repos/$repo_slug/rules/branches/$protected_branch" 2>&1) || rules_rc=$?
+    if [[ $rules_rc == 0 ]]; then
+      if ! rules_checks=$(jq -r 'if type == "array" then [.[] | select(.type == "required_status_checks") | .parameters.required_status_checks // [] | .[].context] | map(select(type == "string" and length > 0)) | unique[] else error("not array") end' <<<"$rules_out" 2>/dev/null); then
+        rules_checks=
+        rules_unreadable=1
+      fi
+    elif [[ "$rules_out" != *404* && "$rules_out" != *"Not Found"* ]]; then
+      rules_unreadable=1
+    fi
+
+    all_checks=$(printf '%s\n%s\n' "$prot_checks" "$rules_checks" | awk 'NF' | LC_ALL=C sort -u | paste -sd ',' - | sed 's/,/, /g')
+    if [[ -n "$all_checks" ]]; then
+      admin_note=
+      [[ "$enforce_admins" == true ]] && admin_note=' (enforce_admins: true)'
+      printf 'warn branch protection on %s requires status checks (%s)%s: verify this matches issue-workflow <CI> (<LOCAL_CHECK> is the merge gate)\n' "$protected_branch" "$all_checks" "$admin_note"
+      echo '     Heavy or flaky hosted CI checks in required_status_checks can deadlock merges; review remote branch protection/rulesets manually.'
+    elif [[ $prot_unreadable == 1 || $rules_unreadable == 1 ]]; then
+      printf 'skip branch protection on %s: unable to read GitHub branch protection or rulesets (requires authenticated gh with read access)\n' "$protected_branch"
+    else
+      printf 'ok   branch protection on %s: no required_status_checks\n' "$protected_branch"
+    fi
+  done
+fi
+
 if [[ -f .project/home ]]; then
   expected=$(cat .project/home)
   [[ "$expected" == "$root" ]] && printf 'ok   worktree marker\n' || { echo 'FAIL worktree marker'; fail=1; }

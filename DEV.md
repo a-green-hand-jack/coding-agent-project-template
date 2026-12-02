@@ -185,8 +185,8 @@ git bisect reset
 
 | 维护需求 | 由谁设置、在哪里设置 | 怎样判断配置可用 |
 | --- | --- | --- |
-| 本地检查决定合并 | 维护者在项目开发指南记录本地命令。托管 CI 关闭或无法启动时，在目标分支 ruleset 中只选择实际可满足的条件。 | 本地命令通过，PR 可按约定合并；留意悬空的 required check。 |
-| 服务端要求 CI 通过 | 有此要求的下游维护者在 Settings → Rules → Rulesets 为目标分支启用 required status checks，选择最近实际运行的检查。同步调整本项目的合并门槛及 issue-workflow 的本地适配说明。 | 用一个 PR 核对失败会阻止合并、修复后放行。检查名、触发分支及路径过滤均应覆盖受保护 PR；本模板可选 CI 仍由本地检查验收。 |
+| 本地检查决定合并 | 维护者在项目开发指南记录本地命令。模板默认由 `<LOCAL_CHECK>` 决定合并，托管 CI 只标记 PR、不阻塞合并；在目标分支保护或 ruleset 中不要把依赖外部大包下载或易受镜像波动影响的 CI job 设为 `required_status_checks`（开启 `enforce_admins` 时镜像超时会直接锁死合并）。托管 CI 关闭或无法启动时，只选择实际可满足的条件。 | 本地命令通过，PR 可按约定合并；运行 `diagnose-environment.sh` 核对 `main` 与集成分支的 `required_status_checks` 提示（只读检查，远程不可读时降级为 `skip`，不修改远程配置）。 |
+| 服务端要求 CI 通过 | 有此要求的下游维护者在 Settings → Rules → Rulesets 为目标分支启用 required status checks，选择最近实际运行的检查。若必须强制重型检查，优先缓存重型依赖包并将依赖相同环境的检查合并到同一 job，同时更新本项目的合并门槛及 `issue-workflow` 的本地适配说明。 | 用一个 PR 核对失败会阻止合并、修复后放行。检查名、触发分支及路径过滤均应覆盖受保护 PR；本模板可选 CI 仍由本地检查验收。 |
 | 特定目录需要审阅 | 维护者在默认或目标分支的 `.github/CODEOWNERS` 登记有写权限的负责人，在目标分支规则中要求 code owner review。 | 改动匹配路径的 PR 会请求正确负责人，规则页能看到所需审批。 |
 | 依赖和代码告警 | 维护者按仓库可用功能启用 Dependabot alerts、更新 PR、code scanning 或 secret scanning，指定处理告警的人。 | 在 Security 中核对覆盖范围和告警去向；版本更新使用仓库实际的包生态。 |
 | 私下报告安全问题 | 公开仓库的安全维护者启用 private vulnerability reporting，在安全说明写明私密入口及负责团队。 | 从 Security 页面能找到 Report a vulnerability，报告人可在私下沟通。 |
