@@ -172,6 +172,83 @@ esac
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("warn template-check run 7 failed: gh run view 7 --log-failed", result.stdout)
 
+    def test_branch_protection_required_status_checks_warns_without_failing(self) -> None:
+        gh = self.bin_dir / "gh"
+        gh.write_text("""#!/bin/sh
+case "$1 $2" in
+  'repo view')
+    echo '{"visibility":"PRIVATE","url":"https://github.com/owner/project","defaultBranchRef":{"name":"main"}}' ;;
+  'run list')
+    echo '7 success' ;;
+  'run view')
+    echo '1' ;;
+  'api repos/owner/project/branches/main/protection')
+    echo '{"required_status_checks":{"checks":[{"context":"latex-build"}]},"enforce_admins":{"enabled":true}}' ;;
+  'api repos/owner/project/rules/branches/main')
+    echo '[]' ;;
+  'api repos/owner/project/branches/dev/protection')
+    echo '{"message":"Branch not protected","status":"404"}' >&2
+    exit 1 ;;
+  'api repos/owner/project/rules/branches/dev')
+    echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"heavy-ci"}]}}]' ;;
+  *) exit 1 ;;
+esac
+""", encoding="utf-8")
+        gh.chmod(0o755)
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(
+            "warn branch protection on main requires status checks (latex-build) (enforce_admins: true): "
+            "verify this matches issue-workflow <CI> (<LOCAL_CHECK> is the merge gate)",
+            result.stdout,
+        )
+        self.assertIn(
+            "warn branch protection on dev requires status checks (heavy-ci): "
+            "verify this matches issue-workflow <CI> (<LOCAL_CHECK> is the merge gate)",
+            result.stdout,
+        )
+        self.assertNotIn("FAIL", result.stdout)
+
+    def test_branch_protection_reports_ok_when_no_required_checks_and_skips_when_unreadable(self) -> None:
+        gh = self.bin_dir / "gh"
+        gh.write_text("""#!/bin/sh
+case "$1 $2" in
+  'repo view')
+    echo '{"visibility":"PRIVATE","url":"https://github.com/owner/project","defaultBranchRef":{"name":"main"}}' ;;
+  'run list')
+    echo '7 success' ;;
+  'run view')
+    echo '1' ;;
+  'api repos/owner/project/branches/main/protection')
+    echo '{"message":"Branch not protected","status":"404"}' >&2
+    exit 1 ;;
+  'api repos/owner/project/rules/branches/main')
+    echo '[]' ;;
+  'api repos/owner/project/branches/dev/protection')
+    echo 'gh: Must have admin rights to Repository. (HTTP 403)' >&2
+    exit 1 ;;
+  'api repos/owner/project/rules/branches/dev')
+    echo '[]' ;;
+  *) exit 1 ;;
+esac
+""", encoding="utf-8")
+        gh.chmod(0o755)
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ok   branch protection on main: no required_status_checks", result.stdout)
+        self.assertIn(
+            "skip branch protection on dev: unable to read GitHub branch protection or rulesets",
+            result.stdout,
+        )
+
+    def test_branch_protection_skips_when_repository_is_unavailable(self) -> None:
+        gh = self.bin_dir / "gh"
+        gh.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        gh.chmod(0o755)
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("skip branch protection required_status_checks: selected repository unavailable", result.stdout)
+
     def test_python_dependencies_are_checked_for_the_selected_interpreter(self) -> None:
         bare = self.root.parent / "bin" / "bare-python"
         bare.write_text(f"#!/bin/sh\nexec {shutil.which('python3', path=self.env['PATH'])} -S \"$@\"\n", encoding="utf-8")

@@ -1,25 +1,26 @@
 # Release notes
 
-## v0.1.47 — 统一初始化、首推与升级流程
+## v0.1.48 — 分支保护与 CI 门禁漂移诊断
 
 ### 版本变化
 
-分支初始化和诊断使用同一个 remote、push URL 和集成分支。多 remote 的项目可以显式指定目标；多个 push 地址需要先选定唯一目标。初始化命令失败时，setup 会以非零状态退出。
+`diagnose-environment.sh` 新增对发布分支（`main`）与集成分支（默认 `dev`）的只读 GitHub 分支保护及 Rulesets 检查。检测到 `required_status_checks` 时输出 `warn`（含检查名及 `enforce_admins: true` 标记），提示维护者核对是否与 `issue-workflow` 的 `<CI>` 约定一致；远程查询或权限不可用时降级为 `skip`，脚本不自动修改远程设置，也不因告警返回非零状态。
+
+`DEV.md` 的 GitHub 仓库设置表与 `issue-workflow` 的 `<CI>` 槽位补充了分支保护与本地合并门禁的边界说明：不要把依赖外部大包下载或易受镜像波动影响的 CI job 设为 `required_status_checks`；下游若确需强制重型检查，应优先缓存依赖并将同环境检查合并到同一 job。
 
 ### 用户影响
 
-新项目先决定首推的 CI 配置，再发布分支。原样副本省略 `writing` 时，Issue 表单沿用共用问题的顺序；采用完成后由项目自测接手。资产指南明确区分本地映射文件与实际软链接。下游经验采集使用现行 Issue 表单入口。
+下游仓库在运行 `diagnose-environment.sh` 时能及早发现远程分支保护把重型 CI 设为强制阻塞项导致的合并死锁风险，而不必等到发布 PR 被超时 CI 卡住才暴露。本次更新不改变现有 `<LOCAL_CHECK>` 合并门禁，也不影响未启用分支保护或无 `gh` 权限的环境。
 
 ### 验证与边界
 
-本版覆盖双 remote、自定义分支、初始化失败、无 writing 声明的副本，以及已有缓存缺少目标 tag 的升级预览。GitHub 管理写入在本地测试使用替身；模板仓库的正式发布使用真实 GitHub PR 与 Release。
+本版在本地通过 `check-development.sh`、`check-shells.sh`、`diagnose-environment.sh`（针对本仓库真实 GitHub 分支保护/Rulesets API）、`inspect-state.sh` 及全部 194 项模板单元测试（含经典分支保护、Rulesets、`enforce_admins: true`、无保护 404、无权限 403 与仓库不可用场景的替身测试）。GitHub 分支保护告警分支在单元测试中使用替身 `gh`，本仓库 `main`/`dev` 真实检查均为无 `required_status_checks`。关联反馈：#214。
 
-### Upgrading a project from v0.1.46
+### Upgrading a project from v0.1.47
 
-1. 在下游根目录按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.47/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)取得目标 tag 的完整命令目录，用它执行预览和应用。起点低于目标声明的最低版本时，按 template-adoption 直接重新采用。
-2. 审阅项目自有的起步和升级说明。使用自定义 remote 或集成分支时，给初始化和诊断传入相同的配置，并核对 GitHub 目标。
+**Command only.** 按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.48/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)执行升级即可自动更新 `diagnose-environment.sh` 与 `issue-workflow` 共享正文；升级后可运行 `bash .agents/scripts/shared/diagnose-environment.sh` 核对目标分支的 `required_status_checks` 状态。
 
-[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.46...v0.1.47)
+[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.47...v0.1.48)
 
 ## Starting from this template
 
