@@ -41,5 +41,36 @@ the full authorized outcome rather than treating a smaller edit as the goal.
    dependencies or require exhaustive mutation testing by default. Report what
    was actually checked and leave unrelated findings outside the claimed result.
 
+## Removing or relocating tracked directories
+
+When a change deletes or relocates a Git-tracked directory for the first time,
+inspect the old path in the same change rather than relying on a clean
+`git status` or a fresh checkout. Ignored build caches (such as `__pycache__/`)
+can remain on disk after `git rm` leaves zero tracked files behind.
+
+1. Identify each old directory path vacated by the change and verify no tracked
+   files remain in the Git index: `git ls-files -- <old-path>` must print
+   nothing.
+2. Inspect the actual entries on disk at `<old-path>`, including hidden and
+   Git-ignored entries (for example `ls -la <old-path>` or
+   `find <old-path> -mindepth 1`). `.gitignore` describes tracking behavior
+   only; judge whether each entry is rebuildable independently.
+3. Remove only verified rebuildable caches item by item, then remove the
+   now-empty directory with a command that deletes only empty directories (such
+   as `rmdir`). If you find unknown content, user-created files, symlinks or
+   durable state, leave the path intact and explain why in your report.
+4. Confirm the expected old paths are gone (or their retained items are
+   explained) and recheck `git status` and the diff scope to ensure no
+   unrelated path was touched.
+5. When other existing checkouts must clean the same vacated paths after
+   pulling, list the old paths and this check in the accompanying migration or
+   upgrade notes. Existing checkouts can run the check as needed; fresh
+   checkouts need no historical cleanup.
+
+This procedure applies only to the specific tracked directory paths removed or
+relocated by the current change. Do not run repository-wide cleanup sweeps,
+install automatic deletion hooks, or apply this procedure to run records
+(`.project/`), external assets (`assets/`) or credentials.
+
 Inspired by [ub-mode](https://github.com/unclebob/ub-mode); this procedure is
 independently written and selectively adapted to the template's workflow.

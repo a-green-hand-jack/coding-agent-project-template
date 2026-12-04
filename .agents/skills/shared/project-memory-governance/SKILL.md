@@ -35,7 +35,9 @@ fact that future sessions would otherwise need to rediscover.
    `supersedes`/`superseded_by` reference to the deleted identity as provenance.
    Preserve rejection (an explicit `rejected` decision) and adaptation
    decisions. Stable IDs survive rename; a merge or extraction is reconciled by
-   review, never by automatic concatenation. No competing ledger.
+   review, never by automatic concatenation. No competing ledger. When a move
+   or deletion empties a tracked directory, check and clean local residuals on
+   the old path using [engineering-change](../engineering-change/SKILL.md#removing-or-relocating-tracked-directories).
 6. Update callers/imports/CI/discovery and adoption/upgrade together. Generate
    group indexes with `bash .agents/scripts/shared/check-development.sh
    --write-indexes`; do not hand-maintain duplicate summaries. Check normalized
@@ -56,5 +58,14 @@ and replace the old body with rules plus a short index. Classify each record
 independently; do not infer `shared` merely because the old file was copied
 from this template.
 
-Private agent memory can hold session progress, but it never counts as project
-memory until the repository entry exists.
+## Harvesting client-private memory
+
+Client-private memory outside the repository may hold only temporary in-session
+progress; it never counts as project memory until the repository entry exists.
+Before closing a milestone, cutting a release or handing off the main
+coordinator role (especially across coding-agent clients), review the active
+client's private memory for durable maintainer decisions, boundary corrections
+and recurring workflow agreements. Consolidate each still-valid item into the
+appropriate topic under `.agents/memory/`, `.agents/knowledge/` or
+`.agents/skills/` instead of creating per-Issue logs. Do not write scripts that
+automatically scan or delete client-private directories outside the repository.

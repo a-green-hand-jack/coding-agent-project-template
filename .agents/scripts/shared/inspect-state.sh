@@ -17,9 +17,30 @@ echo
 echo '## git status (including ignored state)'
 git status --short --ignored
 echo
+echo '## filesystem'
+df_mount() {
+  df -Pk "$1" 2>/dev/null | awk 'NR==2 {fs=$1; for (i=1; i<=5; i++) sub(/^[^[:space:]]+[[:space:]]+/, ""); print fs "\t" $0}'
+}
+df_report() {
+  local label=$1 target=$2
+  printf 'path: %s (%s)\n' "$target" "$label"
+  df -Ph "$target" 2>/dev/null || true
+  df -Pi "$target" 2>/dev/null || true
+}
+df_report repository "$root"
+if [[ -e .project ]]; then
+  root_mount=$(df_mount "$root" || true)
+  project_mount=$(df_mount .project || true)
+  if [[ -n "$project_mount" && "$project_mount" != "$root_mount" ]]; then
+    df_report .project "$root/.project"
+  fi
+fi
+echo
 echo '## project state'
 if [[ -d .project ]]; then
   du -sh .project 2>/dev/null || true
+  project_files=$(find -P .project -xdev -type f 2>/dev/null | wc -l | tr -d '[:space:]')
+  printf 'files (.project local tree): %s\n' "${project_files:-0}"
   find .project -maxdepth 2 -type f -print | sort
 else
   echo '.project does not exist; run setup-worktree.sh'

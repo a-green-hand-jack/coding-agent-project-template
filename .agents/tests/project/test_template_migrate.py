@@ -503,6 +503,48 @@ class MigrateRules(unittest.TestCase):
         self.assertEqual(adopted.returncode, 0, adopted.stdout + adopted.stderr)
         self.assertIn("long-running-supervision", adopted.stdout)
 
+    def test_inspect_state_reports_filesystem_inodes_and_deep_project_file_count(self) -> None:
+        deep = self.worktree / ".project/runs/batch-1/nested/items"
+        deep.mkdir(parents=True)
+        for index in range(4):
+            (deep / f"item-{index}.json").write_text("{}\n", encoding="utf-8")
+        external = self.temp / "external-assets"
+        external.mkdir()
+        for index in range(5):
+            (external / f"ext-{index}.bin").write_bytes(b"x")
+        (self.worktree / ".project/external-link").symlink_to(external, target_is_directory=True)
+
+        bin_dir = self.temp / "inspect-bin"
+        bin_dir.mkdir(exist_ok=True)
+        for runtime in ("docker", "podman"):
+            executable_path = bin_dir / runtime
+            executable_path.write_text('#!/bin/sh\n[ "$1" = ps ] && [ "$2" = -aq ]\n')
+            executable_path.chmod(0o755)
+        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+        result = subprocess.run(
+            ["bash", str(MIGRATE.with_name("inspect-state.sh"))],
+            cwd=self.worktree, text=True, capture_output=True, timeout=20, env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("## filesystem", result.stdout)
+        self.assertRegex(result.stdout, r"(?i)inodes|iused")
+        self.assertNotIn("(.project)", result.stdout)
+        self.assertIn("files (.project local tree): 5", result.stdout)
+
+        (bin_dir / "docker").write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = ps ]; then echo c1; exit 0; fi\n'
+            f'printf "worker\\trunning\\t{self.worktree}/work\\t/work\\n"\n'
+        )
+        (bin_dir / "docker").chmod(0o755)
+        blocked = subprocess.run(
+            ["bash", str(MIGRATE.with_name("inspect-state.sh"))],
+            cwd=self.worktree, text=True, capture_output=True, timeout=20, env=env,
+        )
+        self.assertEqual(blocked.returncode, 3, blocked.stdout + blocked.stderr)
+        self.assertIn("## filesystem", blocked.stdout)
+        self.assertIn("files (.project local tree): 5", blocked.stdout)
+
 
 class SpecialFileVerification(unittest.TestCase):
     """Verify independently created sockets and existing safe device nodes."""

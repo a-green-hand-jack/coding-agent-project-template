@@ -6,8 +6,10 @@ description: Write or revise Issues, PRs, discussions, comments, commits and rel
 # Development writing
 
 Use this skill for development records. Read the relevant example in
-[four writing cases](references/four-cases.md) when drafting or reviewing that
-kind of text. Release preparation and its rendered-page/version checks remain
+[four writing cases](references/four-cases.md) when drafting or reviewing Issues,
+PRs, comments or commits, and see
+[Macro design and research-blueprint discussions](#macro-design-and-research-blueprint-discussions)
+for macro design or paper-positioning blueprints. Release preparation and its rendered-page/version checks remain
 in [release-doc-audit](../release-doc-audit/SKILL.md), which uses the common
 principles below. Writing or reviewing never authorizes a commit, send, push,
 PR, merge or publication.
@@ -21,7 +23,7 @@ environment if needed). Choose the record you intend to publish.
 | --- | --- | --- |
 | Issue | `issue/bug`, `issue/feature`, `issue/template-feedback` | For generated forms, the registry's `writing.issue_sections` orders the headings and `.github/issue-writing.yml` defines their prompts. Independently owned forms remain editable in `.github/ISSUE_TEMPLATE/`. |
 | PR | `pr` | `.github/PULL_REQUEST_TEMPLATE.md` |
-| Discussion | `discussion/q-a`, `discussion/ideas` | The matching category slug in `.github/DISCUSSION_TEMPLATE/`. |
+| Discussion | `discussion/q-a`, `discussion/ideas` (lightweight Q&A or single engineering choice); for macro design / research blueprints see [Macro design and research-blueprint discussions](#macro-design-and-research-blueprint-discussions) | The matching category slug in `.github/DISCUSSION_TEMPLATE/`, or this skill's `templates/research-blueprint.md` for macro blueprints. |
 | Comment | `comment` | This skill's `templates/comment.md`; a short reply can be one sentence. |
 | Commit | `commit` | This skill's `templates/commit.txt`; a short change can use the title alone. |
 | Release | `release` | The release-doc-audit skill's `templates/release.md`; apply its version checks. |
@@ -54,7 +56,13 @@ their own forms can use `draft` without adopting the generator.
 
 - Organize around the judgment the reader must make: lead with the problem,
   changed behavior or new conclusion, then explain cause, consequence and
-  evidence. Keep useful technical detail where it supports that judgment.
+  evidence. For bug/improvement Issues, PRs and result reports, open the very
+  first sentence in plain language without internal key names, function names
+  or flag names—state what operation was performed, what failed or changed,
+  and why it matters; follow with background mechanics and numbered reproduction
+  steps, and place internal keys, state IDs, symbol names and log paths at the
+  end as supporting evidence. Keep useful technical detail where it supports
+  that judgment.
 - Make the body understandable without opening its links. Keep applicable
   Issue, PR, fixed code/version, result and comparison references for tracing
   claims; temporarily hide links to review comprehension, then restore them.
@@ -84,6 +92,56 @@ retrospectively assign a later outcome to an earlier check. If evidence is
 unavailable, state the conflict and concrete next action instead of claiming
 resolution. A comment that only repeats status is useful only when an explicit
 reporting obligation calls for it.
+
+## Macro design and research-blueprint discussions
+
+Keep `.github/DISCUSSION_TEMPLATE/ideas.yml` for bounded single-choice
+engineering decisions. For macro discussions—such as a paper's core idea and
+story, a benchmark evaluation blueprint or a multi-month architecture roadmap—use
+[templates/research-blueprint.md](templates/research-blueprint.md) and review
+[references/macro-discussion.md](references/macro-discussion.md).
+
+- **Recommended two-post split for papers and large evaluation blueprints:**
+  - **Discussion A (Idea, Story & Framework):** top `TL;DR` (3–5 bullets) →
+    problem background and research gap → core framework and research questions
+    (RQs / claims) → concise contributions → repository ownership boundaries →
+    a section-by-section length budget and main figure/table mapping table.
+  - **Discussion B (Experimental Design, Expected Visuals & Timeline):**
+    experimental principles and evaluated baselines (external SOTA plus internal
+    mechanism ablations) → experiment matrix and visual mapping → native
+    Markdown expected main table → expected main figures as vector PDF with
+    same-source inline PNG preview, composition notes and key takeaway →
+    backward-planned milestone timeline anchored to real external deadlines and
+    compliance requirements (such as double-blind anonymity, executable artifact
+    submission windows and metadata rules).
+- **Tables and expected visuals:**
+  - Write every table in native Markdown; never draw ASCII diagrams or
+    character-art tables in code blocks.
+  - Generate expected figures from scripts as **vector PDFs** (for example
+    setting `pdf.fonttype = 42` when using Matplotlib; no specific plotting
+    library or converter is required) and render high-DPI PNG previews from the
+    same PDF source. Commit both the plotting source and generated artifacts to
+    a dedicated repository mockup directory (for example `docs/mockups/`) so
+    real data can replace mock inputs directly later.
+  - Visually inspect every generated image before committing to verify there is
+    no text overlap, clipped axis or occluded legend.
+  - Embed the PNG inline in the discussion using a commit-pinned GitHub raw URL
+    (`![...](https://github.com/<owner>/<repo>/blob/<sha>/docs/mockups/<name>.png?raw=true)`)
+    and place a direct link to the commit-pinned vector PDF immediately below
+    the image.
+  - Label every expected table, curve and figure explicitly as an **illustrative
+    pre-experiment mockup / expected pattern (not measured data)** in its table
+    note, caption and in-figure watermark.
+- **Scientifically restrained tone:**
+  - Avoid promotional, hype or emotional phrasing; write in plain, objective,
+    hypothesis-driven prose.
+  - Explicitly separate **observed evidence**, **hypotheses to test** and
+    **open scope**.
+- **Clickable link discipline:**
+  - Write every cross-discussion, cross-issue, cross-repository and external
+    official-documentation or deadline reference as a full clickable Markdown
+    URL (`[description](https://...)`), never a bare `#123` or `Discussion #2`,
+    while keeping the prose self-contained without opening links.
 
 ## Language and adaptation
 

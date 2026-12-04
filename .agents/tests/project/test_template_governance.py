@@ -108,6 +108,98 @@ class GovernanceProtocol(unittest.TestCase):
         self.assertIn("no unique copy remains", LIFECYCLE)
         self.assertIn("stop and preserve the exact Herdr/Git output", LIFECYCLE)
 
+    def test_removed_tracked_directory_residual_cleanup_preserves_unknown_and_symlinks(self) -> None:
+        engineering = (REPOSITORY / ".agents/skills/shared/engineering-change/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## Removing or relocating tracked directories", engineering)
+        self.assertIn("git ls-files -- <old-path>", engineering)
+        self.assertIn("rmdir", engineering)
+
+        git_identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        with tempfile.TemporaryDirectory(prefix="dir-residual-") as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / ".gitignore").write_text("__pycache__/\n*.local\n", encoding="utf-8")
+            (root / "keep.txt").write_text("keep\n", encoding="utf-8")
+            for name in ("old_clean", "old_keep"):
+                pkg = root / name
+                pkg.mkdir()
+                (pkg / "mod.py").write_text("VALUE = 1\n", encoding="utf-8")
+            subprocess.run(["git", *git_identity, "add", "-A"], cwd=root, check=True)
+            subprocess.run(["git", *git_identity, "commit", "-qm", "initial"], cwd=root, check=True)
+
+            env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+            subprocess.run(
+                [sys.executable, "-c", "import old_clean.mod, old_keep.mod"],
+                cwd=root, env=env, check=True,
+            )
+            self.assertTrue((root / "old_clean/__pycache__").is_dir())
+            self.assertTrue((root / "old_keep/__pycache__").is_dir())
+
+            (root / "old_keep/notes.local").write_text("user note\n", encoding="utf-8")
+            (root / "old_keep/link.local").symlink_to(root / "keep.txt")
+
+            subprocess.run(["git", "rm", "-q", "old_clean/mod.py", "old_keep/mod.py"], cwd=root, check=True)
+            subprocess.run(["git", *git_identity, "commit", "-qm", "remove old packages"], cwd=root, check=True)
+
+            for name in ("old_clean", "old_keep"):
+                tracked = subprocess.run(
+                    ["git", "ls-files", "--", name], cwd=root, capture_output=True, text=True, check=True
+                ).stdout.strip()
+                self.assertEqual(tracked, "")
+                self.assertTrue((root / name).is_dir())
+
+            for path in (root / "old_clean", root / "old_keep"):
+                cache = path / "__pycache__"
+                if cache.is_dir() and not cache.is_symlink():
+                    for child in list(cache.iterdir()):
+                        if child.is_file() and child.suffix == ".pyc":
+                            child.unlink()
+                    cache.rmdir()
+                if not any(path.iterdir()):
+                    path.rmdir()
+
+            self.assertFalse((root / "old_clean").exists())
+            self.assertTrue((root / "old_keep").is_dir())
+            self.assertTrue((root / "old_keep/notes.local").is_file())
+            self.assertTrue((root / "old_keep/link.local").is_symlink())
+            self.assertEqual((root / "keep.txt").read_text(encoding="utf-8"), "keep\n")
+            status = subprocess.run(
+                ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True, check=True
+            ).stdout.strip()
+            self.assertEqual(status, "")
+
+    def test_shared_governance_skills_and_memory_additions_remain_project_neutral(self) -> None:
+        files = {
+            "memory_gov": REPOSITORY / ".agents/skills/shared/project-memory-governance/SKILL.md",
+            "comm": REPOSITORY / ".agents/skills/shared/agent-communication/SKILL.md",
+            "workflow": REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md",
+            "supervision": REPOSITORY / ".agents/skills/shared/long-running-supervision/SKILL.md",
+            "asset": REPOSITORY / ".agents/skills/shared/asset-lifecycle/SKILL.md",
+            "fakes": REPOSITORY / ".agents/memory/shared/screen-with-scriptable-fakes.md",
+            "cred": REPOSITORY / ".agents/skills/shared/credential-setup/SKILL.md",
+        }
+        texts = {key: path.read_text(encoding="utf-8") for key, path in files.items()}
+        for key, text in texts.items():
+            with self.subTest(file=key):
+                self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")
+
+        self.assertIn("## Harvesting client-private memory", texts["memory_gov"])
+        self.assertIn("**No-FYI**", texts["comm"])
+        self.assertIn("`blocked` state", texts["comm"])
+        self.assertIn("### Coordinator handoff", texts["workflow"])
+        self.assertIn("### Reusing an existing worktree for a related Issue", texts["workflow"])
+        self.assertIn("git rev-list --count HEAD..origin/<TARGET_BASE> > 0", texts["workflow"])
+        self.assertIn("two-stage non-polluting idle gate", texts["supervision"])
+        self.assertIn("/proc/pressure/io", texts["supervision"])
+        self.assertIn("docker pause", texts["supervision"])
+        self.assertIn("tmpfs", texts["supervision"])
+        self.assertIn("01777", texts["supervision"])
+        self.assertIn("BrokenPipeError", texts["supervision"])
+        self.assertIn("df -i", texts["asset"])
+        self.assertIn("fake-not-a-secret-token", texts["fakes"])
+        self.assertIn("[redacted]", texts["fakes"])
+        self.assertIn("screen-with-scriptable-fakes", texts["cred"])
+
 
 if __name__ == "__main__":
     unittest.main()
