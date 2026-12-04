@@ -291,7 +291,7 @@ esac
 
 class ProjectPythonSelectionTests(unittest.TestCase):
     """The inherited commands run with AGENTS_PYTHON when it is set, otherwise
-    with a virtual environment at .project/venv, otherwise with python3 on PATH."""
+    with .project/venv, otherwise with .venv, otherwise with python3 on PATH."""
 
     def setUp(self) -> None:
         directory = tempfile.TemporaryDirectory(prefix="project-python-")
@@ -299,39 +299,82 @@ class ProjectPythonSelectionTests(unittest.TestCase):
         self.root = Path(directory.name) / "project"
         shutil.copytree(REPOSITORY / ".agents/scripts", self.root / ".agents/scripts", symlinks=True)
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.trace = Path(directory.name) / "python-trace.log"
         self.env = {key: value for key, value in os.environ.items()
                     if key not in ("CI", "GITHUB_ACTIONS", "AGENTS_PYTHON")}
+        self.env["PYTHON_TRACE_LOG"] = str(self.trace)
 
     def stub(self, relative: str) -> Path:
-        """A stand-in interpreter that only says which path ran it."""
+        """A stand-in interpreter that records which path ran it."""
         path = self.root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text('#!/bin/sh\nprintf "ran %s\\n" "$0"\n', encoding="utf-8")
+        path.write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$0" >> "$PYTHON_TRACE_LOG"\nprintf "ran %s\\n" "$0"\n',
+            encoding="utf-8",
+        )
         path.chmod(0o755)
         return path
 
-    def run_script(self, name: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["bash", f".agents/scripts/shared/{name}"], cwd=self.root, env=self.env,
+    def run_script(self, name: str, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["bash", f".agents/scripts/shared/{name}", *args], cwd=self.root, env=self.env,
                               capture_output=True, text=True, check=False)
+
+    def assert_all_scripts_use(self, expected: Path) -> None:
+        diagnose = self.run_script("diagnose-environment.sh")
+        self.assertIn(f'ok   {expected} -I -c "import yaml, markdown_it"', diagnose.stdout)
+        for name, args in (
+            ("check-development.sh", ()),
+            ("probe-credentials.sh", ("--check",)),
+            ("upgrade-template.sh", ("--check", "v0.1.0")),
+        ):
+            with self.subTest(script=name):
+                self.trace.write_text("", encoding="utf-8")
+                result = self.run_script(name, *args)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(str(expected), self.trace.read_text(encoding="utf-8").splitlines())
+        dest = self.root.parent / "dest"
+        dest.mkdir(exist_ok=True)
+        self.trace.write_text("", encoding="utf-8")
+        self.run_script("migrate-assets.sh", "--to", str(dest))
+        self.assertIn(str(expected), self.trace.read_text(encoding="utf-8").splitlines())
 
     def test_project_venv_python_is_used_when_agents_python_is_unset(self) -> None:
         venv = self.stub(".project/venv/bin/python3")
-        diagnose = self.run_script("diagnose-environment.sh")
-        self.assertIn(f'ok   {venv} -I -c "import yaml, markdown_it"', diagnose.stdout)
-        check = self.run_script("check-development.sh")
-        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
-        self.assertIn(f"ran {venv}", check.stdout)
+        self.assert_all_scripts_use(venv)
 
-    def test_agents_python_still_wins_over_the_project_venv(self) -> None:
-        venv = self.stub(".project/venv/bin/python3")
+    def test_root_venv_python_is_used_when_project_venv_and_agents_python_are_absent(self) -> None:
+        root_venv = self.stub(".venv/bin/python3")
+        self.assert_all_scripts_use(root_venv)
+
+    def test_project_venv_wins_over_root_venv(self) -> None:
+        project_venv = self.stub(".project/venv/bin/python3")
+        root_venv = self.stub(".venv/bin/python3")
+        self.assert_all_scripts_use(project_venv)
+        diagnose = self.run_script("diagnose-environment.sh")
+        self.assertNotIn(f"ok   {root_venv} ", diagnose.stdout)
+
+    def test_agents_python_still_wins_over_both_venvs(self) -> None:
+        project_venv = self.stub(".project/venv/bin/python3")
+        root_venv = self.stub(".venv/bin/python3")
         chosen = self.stub("bin/chosen-python")
         self.env["AGENTS_PYTHON"] = str(chosen)
+        self.assert_all_scripts_use(chosen)
         diagnose = self.run_script("diagnose-environment.sh")
-        self.assertIn(f'ok   {chosen} -I -c "import yaml, markdown_it"', diagnose.stdout)
-        self.assertNotIn(f"ok   {venv} ", diagnose.stdout)
-        check = self.run_script("check-development.sh")
-        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
-        self.assertIn(f"ran {chosen}", check.stdout)
+        self.assertNotIn(f"ok   {project_venv} ", diagnose.stdout)
+        self.assertNotIn(f"ok   {root_venv} ", diagnose.stdout)
+
+    def test_diagnose_missing_deps_hint_mentions_both_venvs(self) -> None:
+        failing = self.root / "bin/failing-python"
+        failing.parent.mkdir(parents=True, exist_ok=True)
+        failing.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        failing.chmod(0o755)
+        self.env["AGENTS_PYTHON"] = str(failing)
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(
+            "A virtual environment at .project/venv or .venv is used automatically while AGENTS_PYTHON stays unset.",
+            result.stdout,
+        )
 
 
 if __name__ == "__main__":

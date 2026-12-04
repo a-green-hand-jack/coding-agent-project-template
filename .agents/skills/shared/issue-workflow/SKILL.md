@@ -14,7 +14,8 @@ preserve other people's work. Commit, push, PR and merge require authorization.
 A dispatched issue agent owns its assigned scope and delivery; the coordinator
 in dev owns integration of PRs and conflicts. A related new Issue can be assigned
 to the same existing agent and worktree with explicit scope, ownership and
-delivery; reuse alone does not trigger a new dispatch or confirmation.
+delivery; reuse alone does not trigger a new dispatch or confirmation, and
+follows the branch boundary in [Reusing an existing worktree for a related Issue](#reusing-an-existing-worktree-for-a-related-issue).
 
 Before sending an Issue handoff or follow-up, read the shared
 [`agent-communication`](../agent-communication/SKILL.md) skill. It separates
@@ -93,6 +94,31 @@ herdr worktree list --workspace "$HERDR_WORKSPACE_ID" \
 `herdr agent read <name> --source visible` shows a session's screen. Never
 prompt, send keys to, rename, focus or close another coordinator's agent or its
 Issue sessions.
+
+### Coordinator handoff
+
+When the main-checkout coordinator retires, hands over a shift or switches to a
+different coding-agent client:
+
+1. **Harvest client-private memory first.** Follow
+   [`project-memory-governance`](../project-memory-governance/SKILL.md#harvesting-client-private-memory)
+   so durable maintainer decisions and workflow boundaries live in `.agents/`
+   rather than only in the outgoing client's local storage.
+2. **Write a handoff record under `.project/state/`.** Include:
+   - the overall goal and current milestone;
+   - the current branch, checkout state, live runs and open Issues/PRs;
+   - active collaborator/worker session addresses and pane/thread mappings
+     (kept local under `.project/state/`, never in public Issues);
+   - hard boundaries and off-limits paths, branches or actions;
+   - the top three next actions in priority order;
+   - the required repository documents to read first.
+3. **Verify before retiring the outgoing session.** The incoming coordinator
+   starts with a read-only check of the handoff record, branch, status, live
+   runs and open Issues/PRs, then restates the core goal, current state, top
+   priorities and off-limits boundaries in its own words. Keep the outgoing
+   coordinator open until the maintainer confirms the takeover; once confirmed,
+   close the outgoing session and leave the updated handoff record in
+   `.project/state/`.
 
 ## Choosing where to work
 
@@ -764,6 +790,23 @@ guide (`<type>/issue-<N>-<slug>`, with `<type>` one of `fix`, `feat`, `docs`, `c
    From here the coordinator does not edit that worktree; cross-Issue
    integration is handled in dev at [Merge](#merge).
 
+### Reusing an existing worktree for a related Issue
+
+When an existing session and worktree take on a follow-up Issue `<M>`, establish
+explicit branch boundaries before making new commits:
+
+- **Previous PR already merged into `<TARGET_BASE>` (default `dev`).** Confirm
+  there are no unsaved local changes in the worktree, run
+  `git fetch origin <TARGET_BASE>`, and create a fresh branch
+  `<type>/issue-<M>-<slug>` from `origin/<TARGET_BASE>`. Do not keep committing
+  the follow-up Issue onto the already-merged branch.
+- **Previous PR not yet merged, and `<M>` depends on it (stacked PR).** Create
+  `<type>/issue-<M>-<slug>` from the previous Issue's branch, set the new PR's
+  base to that previous branch, and state the dependency and merge order in the
+  PR body. Once the previous PR merges into `<TARGET_BASE>`, retarget the new
+  PR's base to `<TARGET_BASE>`, sync with the updated target and re-verify with
+  `<LOCAL_CHECK>`.
+
 ### Independent Issues run in parallel
 
 An Issue with no open blocker can start while other Issues are running. Choose
@@ -1077,7 +1120,18 @@ moved, go back to step 2.
      what was deferred; Close-out handles it.
    - A gate command that itself errors (missing tool, missing worktree) is a
      failure to report, not a pass.
-4. Merge. When `mergeable` is `MERGEABLE`, run
+4. Merge. When `mergeable` is `MERGEABLE`, check whether `<TARGET_BASE>` has
+   advanced since the PR branch diverged
+   (`git rev-list --count HEAD..origin/<TARGET_BASE> > 0` in the PR's checkout).
+   Zero text conflict does not rule out cross-file semantic drift such as a
+   shared signature, enum/registry table, configuration key or test contract
+   changed on `<TARGET_BASE>`. Inspect
+   `git log --stat HEAD..origin/<TARGET_BASE>`: if it touches shared interfaces,
+   registries, configuration keys or test contracts—or coupling cannot be ruled
+   out—merge or trial-merge the latest `origin/<TARGET_BASE>` into the PR's
+   protected worktree/checkout and rerun `<LOCAL_CHECK>` before merging.
+   Independent changes with no shared contract overlap do not require rewriting
+   branch history. Once the check passes, run
    `gh pr merge <PR> --repo <REPO> <MERGE_METHOD>` without `--delete-branch`.
    Then do step 5; Close-out removes a branch only when an associated worktree
    exists and its safeguards pass. Otherwise handle branch retirement separately

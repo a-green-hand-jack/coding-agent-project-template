@@ -45,7 +45,11 @@ below, in the trailing `## In this repository` section of `llm-credentials`.
 5. Before writing a tracked file, commit, Issue, PR or log, check that it holds
    no credential value and no path outside the project.
 6. After a probe settles a fact about a credential, record it in the device's
-   inventory row (`verified`, `scope`, `notes`).
+   inventory row (`verified`, `scope`, `notes`). Real credential probes run
+   through `probe-credentials.sh`; for offline fake or stand-in tests that only
+   require non-empty placeholder variables, use the explicit non-secret
+   sentinel naming in memory `screen-with-scriptable-fakes`
+   (`.agents/memory/shared/screen-with-scriptable-fakes.md`).
 
 ## In each worktree
 

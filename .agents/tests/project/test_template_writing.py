@@ -72,3 +72,31 @@ class WritingTests(unittest.TestCase):
             "release": ".agents/skills/shared/release-doc-audit/templates/release.md",
         }.items():
             self.assertEqual(self.command(ROOT, "draft", record), (ROOT / path).read_text())
+
+    def test_macro_discussion_guidance_and_plain_opening_rules_exist(self):
+        skill_dir = ROOT / ".agents/skills/shared/development-writing"
+        skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        macro = (skill_dir / "references/macro-discussion.md").read_text(encoding="utf-8")
+        template = (skill_dir / "templates/research-blueprint.md").read_text(encoding="utf-8")
+
+        flat_skill = " ".join(skill.split())
+        for phrase in (
+            "plain language without internal key names",
+            "## Macro design and research-blueprint discussions",
+            "Discussion A (Idea, Story & Framework)",
+            "Discussion B (Experimental Design, Expected Visuals & Timeline)",
+            "vector PDFs",
+            "Visually inspect every generated image",
+            "illustrative pre-experiment mockup",
+            "full clickable Markdown",
+        ):
+            self.assertIn(phrase, flat_skill)
+
+        for phrase in ("**Weaker:**", "**Rewrite:**", "Illustrative Mockup", "docs/mockups/", "https://"):
+            self.assertIn(phrase, macro)
+
+        for phrase in ("# Discussion A", "# Discussion B", "## TL;DR", "Illustrative Mockup", "Backward-Planned Milestone Timeline"):
+            self.assertIn(phrase, template)
+
+        for text in (skill, macro, template):
+            self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")

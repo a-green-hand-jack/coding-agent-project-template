@@ -56,7 +56,11 @@ failure reaches the responsible owner without reviving the old session.
 
 Before retirement, preserve this summary with the migrated event/receipt state
 and record its recoverable destination in the coordinator's current state
-(`issue-workflow` close-out). On restart, load that entry before processing
+(`issue-workflow` close-out). For a main-checkout coordinator handoff across
+sessions or clients (`issue-workflow` [Coordinator handoff](../issue-workflow/SKILL.md#coordinator-handoff)),
+the successor reads that handoff record and existing receipts before acting,
+performs a read-only check and awaits maintainer confirmation before the
+outgoing coordinator closes. On restart, load that entry before processing
 backlog. Missing or inaccessible evidence means unknown state, not permission
 to discard an event. Do not erase old receipts or create a separate lifecycle.
 
@@ -237,9 +241,20 @@ background monitor.
 
 Before generating a notification or waking a session, identify the recipient's
 unfulfilled duty or decision and whether the current event changes its next
-action. A covered milestone or routine approval with nothing left to do needs no
-new wake. Never suppress a new failure, blocker, dependency, responsibility
-transfer or changed decision. Prefer a verified native event or wait interface
+action. Follow a **No-FYI** rule for cross-session traffic: send a message to
+another session only when it must act, when a cross-boundary or safety risk is
+found, or when an agreed unblock point is reached. Pure status updates and
+covered milestones stay in local state records instead of waking another
+session or triggering polite acknowledgement loops. Never suppress a new
+failure, blocker, dependency, responsibility transfer or changed decision.
+
+A coordinator session responsible for receiving cross-session messages must
+present maintainer questions as plain text with numbered options and a
+recommendation. Do not use interactive modal/selection prompt tools that leave
+the terminal pane in a `blocked` state: other sessions check pane state before
+sending and will stall delivery while the pane remains `blocked`.
+
+Prefer a verified native event or wait interface
 when it provides the needed semantics; client queue submission, pane state and
 the receiver's actual acknowledgement remain distinct. If support is unknown,
 do not promise suppression or add a poller; reconcile at the next active
@@ -250,7 +265,7 @@ unexamined notification system.
 | --- | --- |
 | Responsibility handoff, safety issue, blocker/failure, or change affecting the receiver's next action | Notify promptly with exact version, evidence and requested action. Explicitly ACK a handoff before its dependent action; do not wait for a later milestone. |
 | Implementation/acceptance result, PR-created or review evidence at the same checkpoint and version | Combine into one substantive message, retaining event IDs, outcomes and pending owners. A head update that invalidates the receiver's work is immediate. |
-| Routine progress, unchanged state, repeated status or heartbeat | Record locally; no send or ACK request. Fold useful progress into the next substantive milestone. |
+| Routine progress, pure FYI status, unchanged state, repeated status or heartbeat | Record locally; no send or ACK request. Fold useful progress into the next substantive milestone. |
 
 A message can report a result, request/confirm a pause and carry earlier receipts
 at once, provided each responsibility and version is explicit. Do not merge

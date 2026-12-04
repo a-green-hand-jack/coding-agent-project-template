@@ -23,6 +23,13 @@ replacement or symlinking of a directory, by an agent or a script (last section)
    a link can make source and destination the same directory.
 5. Never put credentials, raw auth files or unregistered personal data in the
    asset directory.
+6. Check both byte headroom (`df -h`) and inode headroom (`df -i`) on the
+   target filesystem before migrating, archiving or designing durable run
+   output layouts. Millions of small files can exhaust fixed inode tables and
+   trigger `ENOSPC` even when ample byte space remains. When a single run
+   produces thousands of small files, prefer a content-deduplicated single-file
+   store (such as SQLite) or chunked compressed archives rather than keeping
+   large trees of loose files long term.
 
 The link and manifest are the project control plane; the external storage is only
 the payload location.
@@ -48,8 +55,9 @@ and steps 4 to 6 before any delete.
    directories. The same checks run against one directory twice always agree.
 4. **Confirm space will be freed.** Before deleting the source, read what it
    holds on its own filesystem (`du -sx` on the resolved path) and that
-   filesystem's free space (`df -P`). Deleting a real copy frees about that much
-   there; if it would free nothing, the source is not a copy.
+   filesystem's free bytes and inodes (`df -P` and `df -Pi`). Deleting a real
+   copy frees about that much there; if it would free nothing, the source is
+   not a copy.
 5. **Copy, verify, then let a person choose.** Prefer copying to moving. After
    the copy is verified, report both resolved paths and the evidence, and let
    the maintainer choose which copy to delete. An agent does not delete the

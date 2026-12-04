@@ -29,7 +29,7 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 
 前置条件：Git；`gh` 已登录，仓库已有 `origin`（在 `main` 上首次运行 setup 会幂等
 创建并推送 `dev`，把 GitHub 默认分支设为 `dev`，见 `DEV.md` 的“分支模型与仓库可见性”）；
-检查命令需要 Python 3 和 PyYAML、markdown-it-py（`.project/venv` 或 `AGENTS_PYTHON`
+检查命令需要 Python 3 和 PyYAML、markdown-it-py（`.project/venv`、`.venv` 或 `AGENTS_PYTHON`
 指定的解释器，见下面“这个项目怎么跑”里的验证命令）。
 
 ```bash
@@ -71,7 +71,7 @@ bash .agents/scripts/shared/check-shells.sh        # .agents/ 下 Shell 语法
 .project/venv/bin/python -m unittest discover -s .agents/tests/project -p 'test_template_*.py'
 ```
 
-检查器以隔离模式运行 Python，依赖装进 `.project/venv`，或用 `AGENTS_PYTHON` 指向已装
+检查器以隔离模式运行 Python，依赖装进 `.project/venv` 或 `.venv`，或用 `AGENTS_PYTHON` 指向已装
 PyYAML、markdown-it-py 的解释器；细节见 `DEV.md` 的“验证策略”。
 
 ## 目录

@@ -318,9 +318,10 @@ matter。新增或迁移条目时以 `content-registry.yaml` 为身份、归属�
 `upgrade-template.sh`、`migrate-assets.sh`、`probe-credentials.sh`）和
 `diagnose-environment.sh` 按同一顺序选择 Python：设置了 `AGENTS_PYTHON` 就用它；
 否则用 `.project/venv/bin/python3`（存在且可执行时，`setup-project.sh` 和
-`uv venv` 把依赖装在这里）；两者都没有时用 `PATH` 上的 `python3`。解释器拒绝
+`uv venv` 把依赖装在这里）；再否则用仓库根 `.venv/bin/python3`（存在且可执行时）；
+都没有时用 `PATH` 上的 `python3`。解释器拒绝
 `pip install`（PEP 668 “externally managed”）时，把两项依赖装进 `AGENTS_PYTHON`
-指向的虚拟环境，或装进 `.project/venv`，无需再导出变量。
+指向的虚拟环境，或装进 `.project/venv` / `.venv`，无需再导出变量。
 `diagnose-environment.sh` 用选中的解释器执行 `-I -c 'import yaml, markdown_it'`
 检查依赖，缺失时输出 `FAIL` 和上述处理办法。
 检查器检查 Git 可见的 `.agents/` Markdown 中的相对链接和 Markdown 标题锚点；代码

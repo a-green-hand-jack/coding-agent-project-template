@@ -47,6 +47,15 @@ workers, or create durable artifacts.
    wait remains, yield the session and resume at an actual event or active
    checkpoint. Do not substitute repeated sleep/status polling or invent a
    tool capability; record what the wait can and cannot observe.
+
+   For a self-checking background batch job (one with its own idle gate,
+   verification and fail-fast exit), rely on exit or failure events rather than
+   periodic status polling. If the coding-agent runtime periodically wakes an
+   idle session while the background job runs and requires a non-empty visible
+   reply, emit only a minimal placeholder—aligned with the forced-turn minimal
+   disposition in [`agent-communication`](../agent-communication/SKILL.md#receive-and-reconcile-before-acting)—and
+   report substantive updates only on completion, error or a maintainer-agreed
+   checkpoint.
 8. Schedule and size the concurrency (`speed-and-parallelism-by-measurement`).
    - Run independent work units concurrently; queue only a real dependency.
    - Start a downstream step (review, the next stage) when its upstream unit
@@ -60,6 +69,36 @@ workers, or create durable artifacts.
    - Remove repeated work before adding concurrency: preinstalled images, shared
      toolchains and caches per scope, snapshots of finished builds, and the
      receipt reconciliation of step 5.
+   - **Use a two-stage non-polluting idle gate on shared hosts.** When a
+     background batch yields to online workloads on the same machine, poll only
+     zero-disk-cost kernel metrics inside the wait loop—for example Linux
+     `/proc/pressure/io` (note that its `avg10`/`avg60`/`avg300` values are
+     percentages of I/O stall time in `0–100`, not queue depths; set concrete
+     thresholds in the local adaptation section from measured host baselines).
+     Run a single runtime probe only after the kernel metric clears and
+     immediately before dispatching work. Never spin up or remove probe
+     containers or write to disk inside a wait loop, because that probe traffic
+     can inflate slow-disk pressure and deadlock the gate. To pause heavy
+     container I/O temporarily, use `docker pause` / `docker unpause` (or the
+     equivalent container runtime pause command) rather than sending `SIGSTOP`
+     to background child processes, which risks terminating orphaned process
+     groups with `SIGHUP`.
+   - **Reuse containers and mount `tmpfs` for batch work on slow storage.**
+     When container storage or cold archives reside on slow disks while host
+     RAM is plentiful, reuse one helper container per storage batch instead of
+     creating short-lived containers per item, and mount temporary unpack
+     directories and tool caches on memory-backed `tmpfs`. Account for three
+     common pitfalls: reset the `tmpfs` mountpoint mode/ownership (Docker
+     mounts `tmpfs` as `01777` with the sticky bit) before extraction (for
+     example `0:0` and `0755`); drain trailing zero-padding blocks before
+     closing streaming tar consumers (such as Python's `tarfile`) so upstream
+     writers do not fail with `BrokenPipeError`; and restore host bind-mount
+     ownership once in a `finally` block rather than per-item or risking
+     unreadable root-owned directories on failure. Check CPU affinity
+     differences between the host client process and the container so heavy
+     work is not pinned to a single host core, and bound in-container
+     concurrency explicitly (for example `GOMAXPROCS` or an explicit worker
+     cap).
 9. Do not change code under a live run. A run that loads code from its checkout
    whenever it (re)starts a step fails on a half-merged or half-edited file, and
    bash reads a running script by byte offset, so editing that script in place

@@ -68,3 +68,14 @@ boundary behaves that way.
 5. Before committing a scenario, request record or Issue text, check that it
    holds no credential value, account or machine-local path. See
    the optional memory record `llm-credentials` (`.agents/memory/shared/llm-credentials.md`, when adopted).
+6. **Use explicit non-secret sentinel values for offline dummy credentials.**
+   When the entrypoint under test still requires a credential environment
+   variable to be non-empty or meet a minimum length during an offline fake or
+   stand-in run, pass a dedicated readable sentinel string (for example
+   `fake-not-a-secret-token` or `dummy-offline-placeholder`): at least 16
+   characters, lowercase letters and hyphens only, and never matching real key
+   prefixes such as `sk-` or `ghp_`. Never use single characters (`x`), digits
+   (`1`) or common protocol/domain words (`test`, `status`, `token`, `model`):
+   exact-value full-text redactors in the product will replace ordinary output
+   containing those substrings with `[redacted]` and break assertions, while
+   realistic-looking prefixes trigger secret-scanner false positives.
