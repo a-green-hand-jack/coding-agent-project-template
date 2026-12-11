@@ -136,6 +136,28 @@ class DevelopmentContractTests(unittest.TestCase):
         self.assertEqual(len(links),20)
         self.assertTrue(all(line.startswith('120000 ') for line in links))
 
+    def test_release_notes_retains_only_current_release_section(self):
+        from markdown_it import MarkdownIt
+        def check_headings(markdown_text, expected_version):
+            tokens=MarkdownIt('commonmark').parse(markdown_text)
+            headings=[tokens[i+1].content.strip() for i,tok in enumerate(tokens[:-1])
+                      if tok.type=='heading_open' and tok.tag=='h2' and tokens[i+1].type=='inline']
+            if not headings or headings[-1]!='Starting from this template':
+                return False
+            release_headings=headings[:-1]
+            if release_headings and release_headings[0].split()[0]=='Unreleased':
+                release_headings=release_headings[1:]
+                if not release_headings:
+                    return True
+            if len(release_headings)!=1:
+                return False
+            return release_headings[0].split()[0]==expected_version
+        notes=(ROOT/'RELEASE_NOTES.md').read_text(encoding='utf-8')
+        version=self.data['template']['version']
+        self.assertTrue(check_headings(notes,version),notes.splitlines()[:40])
+        stale=notes.replace('## Starting from this template','## v0.1.0 — Old\n\nOld.\n\n## Starting from this template',1)
+        self.assertFalse(check_headings(stale,version))
+
     def test_unregistered_memory_and_project_skill_are_not_covered_by_defaults(self):
         for path in ('.agents/memory/project/new-note.md','.agents/skills/project/new-skill/SKILL.md'):
             file=self.root/path;file.parent.mkdir(parents=True,exist_ok=True);file.write_text('# new\n')
