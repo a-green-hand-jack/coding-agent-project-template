@@ -1,6 +1,6 @@
 ---
 name: asset-lifecycle
-description: Keep large external assets visible, linked and migratable from a repository, and prove source and destination differ before moving, replacing or deleting any directory.
+description: Keep large external assets visible, linked and migratable from a repository, consume external incremental snapshots defensively, and prove source and destination differ before moving, replacing or deleting any directory.
 ---
 
 # Asset lifecycle
@@ -30,9 +30,48 @@ replacement or symlinking of a directory, by an agent or a script (last section)
    produces thousands of small files, prefer a content-deduplicated single-file
    store (such as SQLite) or chunked compressed archives rather than keeping
    large trees of loose files long term.
+7. Treat external or cross-repository result snapshots as append-friendly
+   streams rather than static one-shot slices; enforce explicit batch and
+   completion filtering plus readable schema and multiplicity diagnostics in
+   every consumer
+   ([Consuming external or cross-repository incremental snapshots](#consuming-external-or-cross-repository-incremental-snapshots)).
 
 The link and manifest are the project control plane; the external storage is only
 the payload location.
+
+## Consuming external or cross-repository incremental snapshots
+
+External result snapshots produced by a companion repository or a long-running
+job (such as shared JSON, JSONL or tabular exports linked under `assets/` or
+read from a run store) are operational streams rather than static one-shot
+slices. As soon as one milestone batch completes, the producer often starts a
+follow-up multi-seed wave, retry or extension batch in the same snapshot, so
+one primary task key can appear multiple times and in-flight entries can carry
+`null` metric fields.
+
+Any downstream aggregation, table-generation, plotting or export command that
+reads an external or continuously updated snapshot must declare an explicit
+consumption contract and **never** assume *"each primary key has a single
+completed non-null record"*:
+
+1. **Pin the target batch, wave or selection rule.** Filter or group explicitly
+   by the intended batch/round identifier, frozen manifest or declared
+   deduplication policy so follow-up waves or retries do not silently inflate
+   or mix denominators.
+2. **Filter by terminal completion status and isolate `null` / in-flight rows.**
+   Include only records in a declared terminal completed state in final
+   aggregates, and explicitly skip—or tally separately—in-flight or
+   `null`-metric records so newly appended running rows never crash numeric
+   aggregation (for example adding a number and `null`/`None`) or bias means.
+3. **Fail with readable diagnostics on schema drift or unexpected multiplicity.**
+   Validate required fields and post-filter primary-key cardinality before
+   computing summaries. When a required field is missing, a record marked
+   completed still carries an unexpected `null` metric, or multiple completed
+   records remain for the same primary key without an explicit multi-seed or
+   reduction rule, exit non-zero with a human-readable diagnostic naming the
+   snapshot path, offending primary key, observed record count/state and
+   violated contract rather than raising an opaque runtime type error or
+   silently picking an arbitrary row.
 
 ## Before moving, replacing or deleting a directory
 

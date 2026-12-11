@@ -195,6 +195,10 @@ class GovernanceProtocol(unittest.TestCase):
         self.assertIn("git hash-object -w --stdin", texts["workflow"])
         self.assertIn("git update-index --cacheinfo", texts["workflow"])
         self.assertIn("git checkout-index --prefix=", texts["workflow"])
+        self.assertIn("### Optional cross-repository milestone convergence", texts["workflow"])
+        self.assertIn("before-<date>", texts["workflow"])
+        self.assertIn("after-<date>", texts["workflow"])
+        self.assertIn("bidirectionally", texts["workflow"])
         self.assertIn("two-stage non-polluting idle gate", texts["supervision"])
         self.assertIn("/proc/pressure/io", texts["supervision"])
         self.assertIn("docker pause", texts["supervision"])
@@ -210,6 +214,8 @@ class GovernanceProtocol(unittest.TestCase):
         self.assertIn(".project/<name>-dir", texts["state_root"])
         self.assertIn("df -i", texts["asset"])
         self.assertIn("Zero-duplication cutover", texts["asset"])
+        self.assertIn("## Consuming external or cross-repository incremental snapshots", texts["asset"])
+        self.assertIn("each primary key has a single completed non-null record", " ".join(texts["asset"].split()))
         self.assertIn("fake-not-a-secret-token", texts["fakes"])
         self.assertIn("[redacted]", texts["fakes"])
         self.assertIn("screen-with-scriptable-fakes", texts["cred"])
@@ -279,6 +285,75 @@ class GovernanceProtocol(unittest.TestCase):
             )
             self.assertNotEqual(isolated.returncode, 0)
             self.assertIn("AttributeError", isolated.stderr)
+
+    def test_incremental_snapshot_consumer_filters_wave_and_reports_readable_diagnostics(self) -> None:
+        def summarize_snapshot(
+            snapshot_path: str,
+            rows: list[dict[str, object]],
+            *,
+            target_batch: int,
+            key_field: str = "id",
+            batch_field: str = "batch",
+            status_field: str = "state",
+            metric_field: str = "value",
+        ) -> tuple[float, int]:
+            selected: dict[str, float] = {}
+            in_flight = 0
+            required = (key_field, batch_field, status_field, metric_field)
+            for index, row in enumerate(rows):
+                missing = [field for field in required if field not in row]
+                if missing:
+                    raise ValueError(f"{snapshot_path}: row {index} missing required fields {missing}")
+                key = str(row[key_field])
+                state = row[status_field]
+                metric = row[metric_field]
+                if state in ("running", "pending"):
+                    if row[batch_field] == target_batch or metric is None:
+                        in_flight += 1
+                    continue
+                if row[batch_field] != target_batch:
+                    continue
+                if state != "completed":
+                    raise ValueError(f"{snapshot_path}: key={key} has unexpected terminal state={state!r}")
+                if not isinstance(metric, (int, float)) or isinstance(metric, bool):
+                    raise ValueError(f"{snapshot_path}: key={key} marked completed with non-numeric {metric_field}={metric!r}")
+                if key in selected:
+                    raise ValueError(f"{snapshot_path}: key={key} has multiple completed records (count>=2) in batch={target_batch}")
+                selected[key] = float(metric)
+            if not selected:
+                raise ValueError(f"{snapshot_path}: no completed records matched batch={target_batch}")
+            return sum(selected.values()) / len(selected), in_flight
+
+        stream = [
+            {"id": "item-1", "batch": 1, "state": "completed", "value": 0.80},
+            {"id": "item-2", "batch": 1, "state": "completed", "value": 0.60},
+            {"id": "item-1", "batch": 2, "state": "running", "value": None},
+            {"id": "item-2", "batch": 2, "state": "completed", "value": 0.95},
+        ]
+        mean_value, skipped = summarize_snapshot("assets/results/snapshot.json", stream, target_batch=1)
+        self.assertAlmostEqual(mean_value, 0.70)
+        self.assertEqual(skipped, 1)
+
+        with self.assertRaisesRegex(ValueError, r"assets/results/snapshot\.json.*key=item-1.*multiple completed records"):
+            summarize_snapshot(
+                "assets/results/snapshot.json",
+                [*stream, {"id": "item-1", "batch": 1, "state": "completed", "value": 0.85}],
+                target_batch=1,
+            )
+
+        with self.assertRaisesRegex(ValueError, r"assets/results/snapshot\.json.*key=item-3.*non-numeric value=None"):
+            summarize_snapshot(
+                "assets/results/snapshot.json",
+                [*stream, {"id": "item-3", "batch": 1, "state": "completed", "value": None}],
+                target_batch=1,
+            )
+
+        with self.assertRaisesRegex(ValueError, r"assets/results/snapshot\.json.*missing required fields"):
+            summarize_snapshot(
+                "assets/results/snapshot.json",
+                [{"id": "item-1", "batch": 1, "state": "completed"}],
+                target_batch=1,
+            )
 
 
 if __name__ == "__main__":

@@ -355,6 +355,42 @@ integration; the parent stays open through final acceptance and delivery.
 Retire children only after their obligations end; retire the parent integration
 worktree/branch only after final delivery and the same close-out gate.
 
+### Optional cross-repository milestone convergence
+
+Single-repository projects use only the sub-Issue and `blocked-by` structure
+above and never create milestone-cutoff labels for their own sake. When two or
+more companion repositories (for example an upstream runtime, benchmark or
+service repository and a downstream analysis, report or showcase repository)
+coordinate toward a shared external cutoff date, keep their milestone tracking
+symmetric when converging open scope:
+
+1. **Mirror cutoff labels across companion repositories.** Under maintainer
+   authorization, create matching cutoff labels around the shared date in each
+   participating repository (such as `before-<date>` and `after-<date>`) with
+   explicit `gh label create --repo <OWNER/REPO>` and
+   `gh issue edit --repo <OWNER/REPO>` calls. Do not introduce a
+   cross-repository daemon or bulk-rewrite script.
+2. **Converge each side to a paired active mainline.** Keep each participating
+   repository's open milestone tracking to a concise active set—typically one
+   pre-cutoff closure Issue (`before-<date>`) for remaining must-ship
+   obligations and one post-cutoff rollup Issue (`after-<date>`) for deferred
+   work—and cross-link the companion repositories' post-cutoff rollup Issues
+   bidirectionally (`<OWNER/REPO>#<N>` in each rollup body) so either
+   repository shows the paired post-milestone scope at a glance.
+3. **Defer split Issues without leaving dangling companion references.** When
+   folding an open split or child Issue into a post-cutoff rollup:
+   - label the deferred Issue `after-<date>`, leave a pointer comment naming
+     the target rollup Issue (and any paired cross-repository rollup) while
+     preserving its original scope and design context in its body and history,
+     and close the deferred Issue;
+   - in the same convergence pass, inspect and update cross-repository Issue
+     references, inline TODO annotations, checklists and wait records
+     (`.project/state/`) in every companion repository so no open checklist
+     item, TODO marker or wait points at a closed pre-convergence Issue number.
+   Verify each companion repository's visibility before writing cross-repository
+   links or summaries ([Shared boundaries](#shared-boundaries)), keeping private
+   repository names, internal logs and local paths out of any public companion.
+
 ### Delivery reporting and coordinator reconciliation
 
 At dispatch, the claimant supplies its name, pane and native session/thread

@@ -1,5 +1,37 @@
 # Release notes
 
+## v0.1.51 — 跨仓里程碑镜像标签收敛与外部增量快照消费防呆
+
+### 版本变化
+
+- **跨仓配套协作的里程碑镜像标签与总单收敛规程（[#229](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/229)）**：在 `issue-workflow` 的 `Phased work` 下新增可选小节 `Optional cross-repository milestone convergence`，规范两个或多个配套仓库（如上游运行/基准/服务仓与下游分析/报告/展示仓）围绕同一截止日期协同收敛时的对称追踪拓扑：
+  - 在维护者授权下通过显式 `gh` 命令于各参与仓库建立成对截止标签（如 `before-<date>` 与 `after-<date>`），不引入跨仓后台守护进程或自动批量改写脚本，且单仓独立项目完全无需创建此类标签；
+  - 各参与仓库将活跃追踪收敛为精简对称主线（通常为 1 个 `before-<date>` 里程碑前闭环主线单 + 1 个 `after-<date>` 里程碑后总单），两侧里程碑后总单使用 `<OWNER/REPO>#<N>` 双向互链；
+  - 被延后并入总单的原分单打上 `after-<date>` 标签、留下指向新总单的说明评论并保留原始上下文后关闭，同时在同一轮收敛中同步核查并更新配套仓库内的跨仓 Issue 引用、行内待办标注、检查清单与 `.project/state/` 等待记录（跨仓写入前先核对仓库公开/私有可见性）。
+- **消费外部或跨仓增量结果快照的显式口径与可读诊断约定（[#229](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/229)）**：在 `asset-lifecycle` 新增第 7 条准则与 `Consuming external or cross-repository incremental snapshots` 专节，将配套仓库或长程运行产出的共享 JSON、JSONL 与表格快照明确界定为持续追加流而非静态单次切片，禁止下游聚合、出表、绘图或导出脚本隐式假设“每个主键仅有单条已完结非空记录”：
+  - **显式锁定目标批次或选择规则**：按目标批次/轮次标识、冻结清单或显式去重规则过滤，防止后续补充波次或重试静默混入同一分母；
+  - **按终态完结过滤并隔离 `null` / 在跑记录**：最终汇总仅纳入已声明完结状态的条目，显式跳过或单独统计进行中及指标为 `null` 的记录，杜绝生产侧启动下一轮运行后触发数值累加类型崩溃或均值偏移；
+  - **结构漂移与异常多记录可读诊断**：汇总前校验必需字段与过滤后主键基数；遇字段缺失、已完结记录残留非预期 `null` 指标或同一主键在未声明多随机种子归约规则下出现多条完结记录时，输出包含快照路径、问题主键、观测计数/状态与违反契约的可读错误并非零退出。
+
+| 跨仓协作切面 | 原有隐含假设与摩擦 | v0.1.51 共享防呆规程 |
+| --- | --- | --- |
+| 截止日前后跨仓 Issue 收敛（`issue-workflow`） | 生产仓单侧合并延后总单并关闭分单后，消费仓待办仍指向已关闭旧单且缺少对称截止标签 | 两侧对称 `before-<date>` / `after-<date>` 标签 + 里程碑后总单双向互链 + 同轮同步配套仓待办与等待引用（单仓项目零影响） |
+| 消费外部增量快照（`asset-lifecycle`） | 默认每个主键仅有一条非空完结记录；生产仓追加下一轮在跑 `null` 记录即触发类型异常或混算分母 | 显式锁定批次/轮次 + 完结态过滤与 `null`/在跑隔离 + 字段缺失或重复完结主键可读诊断退出 |
+
+### 用户影响
+
+采取「生产运行仓 + 分析/报告/展示消费仓」双仓或多仓协作的项目在冲刺收敛与跨阶段并行推进时，可直接复用统一的跨仓里程碑对称收敛协议与增量快照消费契约，消除悬空跨仓引用、在跑 `null` 记录导致的汇总脚本崩溃及跨波次分母混算。单仓项目、既有共享脚本命令行接口、退出码契约与 `content-registry.yaml` schema 2 均保持 100% 向后兼容，无任何强制迁移负担。
+
+### 验证与边界
+
+本版在本地 `dev` 分支通过 `setup-worktree.sh`、`check-development.sh`（137 项注册记录、六类目录、链接与索引一致）、`check-shells.sh`（11 个 Shell 文件）、`diagnose-environment.sh`、`inspect-state.sh` 及全部 207 项模板单元测试（含共享技能项目无关性与无 `## In this repository` 残留校验、增量快照消费器在追加在跑 `null` 波次/重复完结主键/缺失字段下的过滤与可读诊断契约单测，以及 `v0.1.50 -> v0.1.51` 等全量历史版本升级回归），并对公开派生模板 `a-green-hand-jack/paper-agent-project-template` 当前 `dev` 快照完成只读升级接缝风险核查。关联反馈：[#229](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/229)。
+
+### Upgrading a project from v0.1.50
+
+**Command only.** 按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.51/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)执行升级即可自动更新 `issue-workflow` 与 `asset-lifecycle` 的共享部分，并完整保留各项目的 `## In this repository` 本地适配段。
+
+[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.50...v0.1.51)
+
 ## v0.1.50 — 公开展示面审计、同文件零扰动暂存、配额降频与磁盘高水位巡检
 
 ### 版本变化
