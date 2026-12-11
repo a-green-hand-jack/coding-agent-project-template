@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-  version: v0.1.51
+  version: v0.1.52
 writing:
   language: "中文"
   issue_sections: "最终目标, 实现哲学, 现状和问题, 怎么办, 验收, 不做"
@@ -173,7 +173,7 @@ entries:
     summary: "Rewrite entries as the destination project grows."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/content-registry.yaml"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -334,7 +334,7 @@ entries:
     summary: "Dated native messaging, naming, bootstrap and caller-context observations."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/agent-session-messaging.md"}
-    updated: 2026-10-28
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     refresh_after: "when the client, naming or messaging capability, or delivery behavior changes; recheck before relying on a different installation"
@@ -359,7 +359,7 @@ entries:
     summary: "Dated request shapes rejected by strict backends; refresh when clients or providers change."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/gpt5-strict-backend-requests.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     optional: true
     supersedes: []
     superseded_by: []
@@ -429,7 +429,7 @@ entries:
     summary: "Preserve lasting harvest decisions and reasons without repeating run reports."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/project/harvest-decisions.md"}
-    updated: 2026-10-24
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-dispatch-decisions.md
@@ -440,7 +440,7 @@ entries:
     summary: "Confirm agent, model and thinking level for each template worktree dispatch."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/project/template-work-runs-on-codex.md"}
-    updated: 2026-10-28
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     legacy_lifecycle: {"supersedes": "previous Pi-based template maintenance dispatch decision", "superseded_by": null}
@@ -499,7 +499,7 @@ entries:
     summary: "Complete or transfer outstanding duties before migrating and retiring an Issue worktree."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-close-out.md"}
-    updated: 2026-10-13
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/issue-dispatch-by-difficulty.md
@@ -510,7 +510,7 @@ entries:
     summary: "Confirm each dispatch selection and record provider, model, effort and reason."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-dispatch-by-difficulty.md"}
-    updated: 2026-10-15
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/issue-in-herdr-worktree.md
@@ -521,7 +521,7 @@ entries:
     summary: "Choose direct development or a confirmed Herdr dispatch and keep issue ownership clear."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-in-herdr-worktree.md"}
-    updated: 2026-10-13
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/llm-credentials.md
@@ -590,7 +590,7 @@ entries:
     summary: "Prove source and destination differ before moving or replacing assets."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/resolve-real-paths-before-moving.md"}
-    updated: 2026-10-19
+    updated: 2026-11-13
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/run-settings-from-config.md
@@ -601,7 +601,7 @@ entries:
     summary: "Resolve, record and reuse run configuration with an explicit override order."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/run-settings-from-config.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -613,7 +613,7 @@ entries:
     summary: "Screen boundary failures with data-driven fakes before applicable real acceptance."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/screen-with-scriptable-fakes.md"}
-    updated: 2026-10-23
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/serve-the-coding-agent.md
@@ -624,7 +624,7 @@ entries:
     summary: "Adapt guidance, commands, isolation, trace and accounting to the project."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/serve-the-coding-agent.md"}
-    updated: 2026-10-24
+    updated: 2026-11-04
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -637,7 +637,7 @@ entries:
     summary: "Measure concurrency, remove repeated work and retain every required check."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/speed-and-parallelism-by-measurement.md"}
-    updated: 2026-10-23
+    updated: 2026-10-28
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/third-party-llm-compat-patches.md
@@ -648,7 +648,7 @@ entries:
     summary: "Fill PATCH_DIR for the project's patches or wrappers of third-party LLM tools; they run on every run and state that metrics, prompts and reasoning effort are unchanged."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/third-party-llm-compat-patches.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -730,7 +730,7 @@ entries:
     summary: "Check environment, branch model, adaptation sections and asset visibility."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/diagnose-environment.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -754,7 +754,7 @@ entries:
     summary: "Inspect local state and containers mounting this worktree."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/inspect-state.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -790,7 +790,7 @@ entries:
     summary: "Report only the status of explicitly declared credential requirements."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/probe-credentials.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -826,7 +826,7 @@ entries:
     summary: "Apply reviewed template upgrades with schema and identity-aware path migration."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/upgrade-template.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -895,7 +895,7 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/AGENTS.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -964,7 +964,7 @@ entries:
     summary: "Write Issues, PRs, comments and commits around reader decisions and traceable evidence."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/development-writing/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -976,7 +976,7 @@ entries:
     summary: "Implement, debug and refactor code with behavior-focused evidence."
     status: active
     source: {"url": "https://github.com/unclebob/ub-mode", "note": "Independently written selective adaptation"}
-    updated: 2026-11-29
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/issue-workflow/
@@ -999,7 +999,7 @@ entries:
     summary: "Observe and recover long runs through the product public CLI."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/long-running-supervision/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1036,7 +1036,7 @@ entries:
     summary: "Draft readable release narratives and audit rendered output, versions and upgrade paths."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/release-doc-audit/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1164,7 +1164,7 @@ entries:
     summary: "Template-only regression checks for credentials."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_credentials.py"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_diagnose.py
@@ -1175,7 +1175,7 @@ entries:
     summary: "Template-only regression checks for diagnose."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_diagnose.py"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_dispatch.py
@@ -1197,7 +1197,7 @@ entries:
     summary: "Template-only regression checks for governance."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_governance.py"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_migrate.py
@@ -1208,7 +1208,7 @@ entries:
     summary: "Template-only regression checks for migrate."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_migrate.py"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_upgrade.py
@@ -1230,7 +1230,7 @@ entries:
     summary: "Template-only regression checks for upgrade release."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_upgrade_release.py"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/shared/AGENTS.md
@@ -1264,7 +1264,7 @@ entries:
     summary: "Adapt product inputs but keep .agents, .project and agent instruction files excluded."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".dockerignore"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1299,7 +1299,7 @@ entries:
     summary: "Verify one prompt per section, synchronized GitHub forms and local drafts."
     status: active
     source: unknown
-    updated: 2026-11-29
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .github/issue-writing.yml
@@ -1406,7 +1406,7 @@ entries:
     status: active
     optional: true
     source: {"commit": "cedaeeb9e6c7db0ce089340226818c29e9b0e426", "path": ".github/ISSUE_TEMPLATE/template-feedback.yml"}
-    updated: 2026-11-24
+    updated: 2026-11-29
     upgrade: review
     supersedes: []
     superseded_by: []
@@ -1593,7 +1593,7 @@ entries:
     summary: "Template release history stays in the template repository; downstream projects keep their own release notes."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "RELEASE_NOTES.md"}
-    updated: unknown
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: USER.md
@@ -1686,7 +1686,7 @@ entries:
     summary: "Validate development identities, naming, provenance, lifecycle and generated indexes."
     status: active
     source: {"issue": 133}
-    updated: 2026-10-28
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/check-development.sh
@@ -1697,7 +1697,7 @@ entries:
     summary: "Public development-plane registry and layout check."
     status: active
     source: {"issue": 133}
-    updated: 2026-10-28
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/check-shells.sh
@@ -1719,7 +1719,7 @@ entries:
     summary: "Public checker counterexamples, Git symlink modes, normalized discovery and recursive Shell checks."
     status: active
     source: {"issue": 133}
-    updated: 2026-10-28
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_support.py
@@ -1741,6 +1741,6 @@ entries:
     summary: "Template-only regression check that a repository copied from the template skips the release comparisons instead of failing its first push."
     status: active
     source: {"issue": 198}
-    updated: 2026-11-24
+    updated: 2026-11-29
     supersedes: []
     superseded_by: []
