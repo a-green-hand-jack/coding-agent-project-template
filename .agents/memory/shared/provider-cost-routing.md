@@ -1,7 +1,7 @@
 ---
 name: provider-cost-routing
-date: 2026-10-25
-source: Issue #101 (maintainer decision on provider cost, agent dispatch and evidence); Issue #137 (maintainer workflow revision)
+date: 2026-12-11
+source: Issue #101 (maintainer decision on provider cost, agent dispatch and evidence); Issue #137 (maintainer workflow revision); Issue #227 (fail-closed persistence for paused or excluded credentials)
 applies_to: repositories whose tests, checks, coding agents or tools call LLM providers
 ---
 
@@ -26,6 +26,17 @@ applies_to: repositories whose tests, checks, coding agents or tools call LLM pr
    scope, capability, quota and the date they were probed are kept in the device
    inventory or in a knowledge record and cited by name. Secret values never
    enter the repository, logs, Issues, PRs, command lines or plans.
+6. **Persist maintainer-paused or excluded credentials in project configuration
+   and enforce fail-closed rejection.** When the maintainer pauses or forbids a
+   specific credential or pay-as-you-go fallback channel, never rely on
+   conversational context alone and do not delete the variable from the
+   device-wide shared credential file (which other projects on the machine may
+   use). Mark the credential or channel explicitly as `status: paused` or
+   `status: excluded` with a `reason` in the project's tracked configuration
+   (such as `credentials.yaml` or `providers.yaml`), make the product's
+   credential-resolution entrypoint reject paused or excluded entries fail-closed
+   before spawning any subprocess or fallback attempt, and lock that rejection
+   down with unit-test assertions.
 
 ## Why
 
@@ -41,7 +52,11 @@ worktree was retired.
 
 An implicit choice cannot be reproduced either: CLIs change their default model
 and effort without notice, so a record that says only "the default" cannot be
-judged later or repeated by another session.
+judged later or repeated by another session. Likewise, an oral instruction in
+chat ("do not use that pay-as-you-go backup key") disappears across context
+compaction, session handoffs and automated multi-account fallback loops unless
+the exclusion is persisted in project configuration and enforced fail-closed at
+the credential-loading boundary.
 
 ## Apply
 

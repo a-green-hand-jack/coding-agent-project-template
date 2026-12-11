@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-  version: v0.1.49
+  version: v0.1.50
 writing:
   language: "中文"
   issue_sections: "最终目标, 实现哲学, 现状和问题, 怎么办, 验收, 不做"
@@ -346,7 +346,7 @@ entries:
     summary: "Credential inventory formats and value-free validation/probe behavior."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/credential-inventory.md"}
-    updated: 2026-10-24
+    updated: 2026-12-11
     optional: true
     supersedes: []
     superseded_by: []
@@ -532,7 +532,7 @@ entries:
     summary: "Keep stable shared credentials and project-owned refreshing logins behind local paths."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/llm-credentials.md"}
-    updated: 2026-10-15
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -556,7 +556,7 @@ entries:
     summary: "Resolve worktree-local product state from the project marker."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/product-state-root.md"}
-    updated: 2026-10-15
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -579,7 +579,7 @@ entries:
     summary: "Use the cheapest capable provider/model and record why each real run is needed."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/provider-cost-routing.md"}
-    updated: 2026-10-25
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/resolve-real-paths-before-moving.md
@@ -1013,6 +1013,19 @@ entries:
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/project-memory-governance/SKILL.md"}
     updated: unknown
+    supersedes: []
+    superseded_by: []
+  - path: .agents/skills/shared/public-showcase-audit/
+    id: content-94e2c7a1b8f04d3e
+    kind: skill
+    scope: shared_with_adaptation
+    owner: template-maintainers
+    summary: "Separate the public showcase plane from development internals and audit bilingual parity, frozen-wave denominators, self-evident visuals and static-hosting gates."
+    status: active
+    source: {"issue": 225}
+    updated: 2026-12-11
+    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
+    optional: true
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/release-doc-audit/

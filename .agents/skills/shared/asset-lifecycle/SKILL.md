@@ -62,6 +62,18 @@ and steps 4 to 6 before any delete.
    the copy is verified, report both resolved paths and the evidence, and let
    the maintainer choose which copy to delete. An agent does not delete the
    source on its own.
+   - **Zero-duplication cutover during the source-deletion confirmation window:**
+     when offloading a heavy `.project/<name>` subdirectory to a high-capacity
+     mount through a single-line absolute pointer file `.project/<name>-dir`
+     ([`product-state-root`](../../../memory/shared/product-state-root.md)),
+     write `.project/<name>-dir` immediately after the copy is verified in steps
+     1 to 4 so new writes land on the target mount at once and stop filling the
+     primary disk while awaiting human deletion confirmation. Have product read
+     and query commands scan `[external_pointer_dir, local_default_subdir]` in
+     priority order (skipping missing directories or directories resolving to the
+     same `device:inode`) and deduplicate records by primary identifier so the
+     coexistence window produces zero duplicate counts and requires zero
+     reconfiguration after the maintainer removes the old local directory.
 6. **Back up an unrecoverable asset first.** An asset that cannot be rebuilt
    needs a second verified copy in another place before any copy of it is
    deleted.

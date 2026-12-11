@@ -1,7 +1,7 @@
 ---
 name: llm-credentials
-date: 2026-10-15
-source: Issue #23 (policy); Issue #27 (per-canonical-checkout decision by the template maintainer); Issue #31 (safe re-login); Issue #59 (no credentials in command-line arguments); Issue #70 (inventory, probes and credentials.yaml); Issue #87 (steps moved to credential-setup, formats to credential-inventory)
+date: 2026-12-11
+source: Issue #23 (policy); Issue #27 (per-canonical-checkout decision by the template maintainer); Issue #31 (safe re-login); Issue #59 (no credentials in command-line arguments); Issue #70 (inventory, probes and credentials.yaml); Issue #87 (steps moved to credential-setup, formats to credential-inventory); Issue #227 (project-level paused/excluded credential rows)
 applies_to: repositories whose code, tools or agents call LLM providers with API keys, tokens or OAuth logins
 ---
 
@@ -52,8 +52,15 @@ calls an LLM provider or relay.
 5. **Every credential is known by name, never by value.** Each device keeps an
    `inventory.yaml` beside the shared file, mode 0600, with one row per variable
    of the shared file and its empty placeholders marked. A project keeps a
-   tracked `credentials.yaml` that names the rows it needs. A read-only probe
-   reads a value in its own process and prints only a status line.
+   tracked `credentials.yaml` that names the rows it needs. When the maintainer
+   pauses or forbids a credential for this project while keeping it in the
+   device's shared file for other projects, mark that row `status: paused` or
+   `status: excluded` with a `reason:` in `credentials.yaml` and make the
+   product's credential loader refuse it fail-closed before starting any
+   subprocess ([`provider-cost-routing.md`](provider-cost-routing.md)). A
+   read-only probe reads an active value in its own process, skips paused or
+   excluded project rows without touching the network, and prints only a status
+   line.
 6. **Account-bound settings that are not secret belong to the inventory row.**
    Its `endpoint` and `scope` are authoritative. A project overrides them on one
    machine only in the ignored `CREDENTIAL_DIR/overrides.env` and names the

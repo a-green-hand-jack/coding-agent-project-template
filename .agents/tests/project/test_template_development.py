@@ -62,7 +62,7 @@ class DevelopmentContractTests(unittest.TestCase):
 
     def test_rejected_optional_units_need_no_shared_edits(self):
         rejected=('.agents/knowledge/shared/credential-inventory.md','.agents/skills/shared/credential-setup/',
-                  '.agents/skills/shared/long-running-supervision/')
+                  '.agents/skills/shared/long-running-supervision/','.agents/skills/shared/public-showcase-audit/')
         for path in rejected:
             entry=self.entry(path)
             self.assertTrue(entry.get('optional'),path)

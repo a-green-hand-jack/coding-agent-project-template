@@ -22,19 +22,67 @@ df_mount() {
   df -Pk "$1" 2>/dev/null | awk 'NR==2 {fs=$1; for (i=1; i<=5; i++) sub(/^[^[:space:]]+[[:space:]]+/, ""); print fs "\t" $0}'
 }
 df_report() {
-  local label=$1 target=$2
+  local label=$1 target=$2 probe=${3:-$2}
   printf 'path: %s (%s)\n' "$target" "$label"
-  df -Ph "$target" 2>/dev/null || true
-  df -Pi "$target" 2>/dev/null || true
+  df -Ph "$probe" 2>/dev/null || true
+  df -Pi "$probe" 2>/dev/null || true
 }
+read_pointer_file() {
+  local line found=
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line=${line%$'\r'}
+    [[ -n "$line" ]] || continue
+    [[ -z "$found" && "$line" == /* ]] || return 1
+    found=$line
+  done < "$1"
+  [[ -n "$found" ]] && printf '%s\n' "$found"
+}
+seen_mounts=
+root_mount=$(df_mount "$root" || true)
+[[ -z "$root_mount" ]] || seen_mounts+="$root_mount"$'\n'
 df_report repository "$root"
+report_external_mount() {
+  local label=$1 raw=$2 probe mnt
+  [[ "$raw" == /* ]] || return 0
+  probe=$raw
+  while [[ ! -e "$probe" && "$probe" != / ]]; do
+    probe=$(dirname "$probe")
+  done
+  [[ -e "$probe" ]] || return 0
+  mnt=$(df_mount "$probe" || true)
+  [[ -n "$mnt" ]] || return 0
+  printf '%s' "$seen_mounts" | grep -qxF -- "$mnt" && return 0
+  seen_mounts+="$mnt"$'\n'
+  df_report "$label" "$raw" "$probe"
+}
 if [[ -e .project ]]; then
-  root_mount=$(df_mount "$root" || true)
-  project_mount=$(df_mount .project || true)
-  if [[ -n "$project_mount" && "$project_mount" != "$root_mount" ]]; then
-    df_report .project "$root/.project"
-  fi
+  report_external_mount .project "$root/.project"
+  for ptr in .project/*-dir; do
+    [[ -f "$ptr" && ! -L "$ptr" ]] || continue
+    if ptr_target=$(read_pointer_file "$ptr"); then
+      report_external_mount "$ptr" "$ptr_target"
+    fi
+  done
 fi
+inspect_links=(.project/assets.links)
+common_git=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+if [[ "$(basename "$common_git")" == .git && "$(dirname "$common_git")" != "$root" ]]; then
+  inspect_links+=("$(dirname "$common_git")/.project/assets.links")
+fi
+for links_file in "${inspect_links[@]}"; do
+  [[ -f "$links_file" ]] || continue
+  while IFS='=' read -r name target || [[ -n "$name" ]]; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    target=${target%$'\r'}
+    [[ "$target" == /* ]] || continue
+    report_external_mount "asset:$name" "$target"
+  done < "$links_file"
+done
+for asset_link in assets/*; do
+  [[ -L "$asset_link" ]] || continue
+  asset_target=$(readlink "$asset_link" 2>/dev/null || true)
+  [[ "$asset_target" == /* ]] && report_external_mount "$asset_link" "$asset_target"
+done
 echo
 echo '## project state'
 if [[ -d .project ]]; then
@@ -53,6 +101,17 @@ echo '## containers mounting this worktree'
 live=0
 runtimes=0
 inside() { [[ "$1" == "$root" || "$1" == "$root"/* ]]; }
+report_container_mount() {
+  local runtime=$1 name=$2 status=$3 source=$4 destination=$5 resolved missing_note=
+  [[ -n "$source" ]] || return 1
+  resolved=$(realpath -m -- "$source" 2>/dev/null || printf '%s' "$source")
+  if inside "$source" || inside "$resolved"; then
+    [[ -e "$source" || -L "$source" ]] || missing_note=' (source path missing on host)'
+    printf '%s: LIVE %s (%s) mounts %s at %s%s\n' "$runtime" "${name#/}" "$status" "$source" "$destination" "$missing_note"
+    return 0
+  fi
+  return 1
+}
 for runtime in docker podman; do
   command -v "$runtime" >/dev/null 2>&1 || continue
   runtimes=1
@@ -69,10 +128,7 @@ for runtime in docker podman; do
   if mounts=$("$runtime" inspect --type container --format "$format" $ids 2>/dev/null); then
     ids=''
     while IFS=$'\t' read -r name status source destination; do
-      [[ -n "$source" ]] || continue
-      resolved=$(realpath -m -- "$source" 2>/dev/null || printf '%s' "$source")
-      if inside "$source" || inside "$resolved"; then
-        printf '%s: LIVE %s (%s) mounts %s at %s\n' "$runtime" "${name#/}" "$status" "$source" "$destination"
+      if report_container_mount "$runtime" "$name" "$status" "$source" "$destination"; then
         found=1
         live=1
       fi
@@ -87,10 +143,7 @@ for runtime in docker podman; do
       continue
     fi
     while IFS=$'\t' read -r name status source destination; do
-      [[ -n "$source" ]] || continue
-      resolved=$(realpath -m -- "$source" 2>/dev/null || printf '%s' "$source")
-      if inside "$source" || inside "$resolved"; then
-        printf '%s: LIVE %s (%s) mounts %s at %s\n' "$runtime" "${name#/}" "$status" "$source" "$destination"
+      if report_container_mount "$runtime" "$name" "$status" "$source" "$destination"; then
         found=1
         live=1
       fi

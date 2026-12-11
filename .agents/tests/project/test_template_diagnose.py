@@ -288,6 +288,62 @@ esac
         block = re.search(r"^template:\n((?:  .*\n)+)", registry.read_text(encoding="utf-8"), re.M).group(1)
         self.assertEqual(block, "  repository: https://example.invalid/derived-template\n  version: v9.9.9\n")
 
+    def test_filesystem_high_water_warns_without_failing_on_linux_and_macos_df(self) -> None:
+        ext_runs = self.root.parent / "mnt-external-runs"
+        ext_assets = self.root.parent / "mnt-macos-assets"
+        ext_runs.mkdir()
+        ext_assets.mkdir()
+        (self.root / ".project/runs-data-dir").write_text(f"{ext_runs}/nested/runs\n", encoding="utf-8")
+        (self.root / ".project/assets.links").write_text(f"corpus={ext_assets}\n", encoding="utf-8")
+        (self.root / "assets").mkdir(exist_ok=True)
+        if not (self.root / "assets/corpus").exists():
+            (self.root / "assets/corpus").symlink_to(ext_assets)
+
+        df_stub = self.bin_dir / "df"
+        df_stub.write_text(
+            "#!/bin/sh\n"
+            "mode=$1\n"
+            "target=$2\n"
+            "case \"$target\" in\n"
+            f"  \"{ext_runs}\"*) fs=/dev/sdb1; mnt=/mnt/external-runs; b=93%; li=40%; mi=40% ;;\n"
+            f"  \"{ext_assets}\"*) fs=/dev/disk3s1; mnt=/Volumes/Corpus; b=45%; li=94%; mi=94% ;;\n"
+            "  *) fs=/dev/sda1; mnt=/; b=72%; li=25%; mi=25% ;;\n"
+            "esac\n"
+            "if [ \"$mode\" = \"-Pk\" ]; then\n"
+            "  printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\n'\n"
+            "  printf '%s 100000 50000 50000 %s %s\\n' \"$fs\" \"$b\" \"$mnt\"\n"
+            "elif [ \"$mode\" = \"-Pi\" ]; then\n"
+            "  if [ \"$fs\" = \"/dev/disk3s1\" ]; then\n"
+            "    printf 'Filesystem 512-blocks Used Available Capacity iused ifree %%iused Mounted on\\n'\n"
+            "    printf '%s 200000 90000 110000 %s 9400 600 %s %s\\n' \"$fs\" \"$b\" \"$mi\" \"$mnt\"\n"
+            "  else\n"
+            "    printf 'Filesystem Inodes IUsed IFree IUse%% Mounted on\\n'\n"
+            "    printf '%s 10000 4000 6000 %s %s\\n' \"$fs\" \"$li\" \"$mnt\"\n"
+            "  fi\n"
+            "fi\n",
+            encoding="utf-8",
+        )
+        df_stub.chmod(0o755)
+
+        result = self.run_script("diagnose-environment.sh")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ok   filesystem repository (/): bytes 72%, inodes 25%", result.stdout)
+        self.assertIn(
+            "warn filesystem .project/runs-data-dir (/mnt/external-runs) bytes at 93% (threshold 90%):",
+            result.stdout,
+        )
+        self.assertIn(
+            "warn filesystem asset:corpus (/Volumes/Corpus) inodes at 94% (threshold 90%):",
+            result.stdout,
+        )
+        self.assertNotIn("FAIL", result.stdout)
+
+        self.env["DISK_WARN_PCT"] = "95"
+        relaxed = self.run_script("diagnose-environment.sh")
+        self.assertEqual(relaxed.returncode, 0, relaxed.stdout + relaxed.stderr)
+        self.assertIn("ok   filesystem .project/runs-data-dir (/mnt/external-runs): bytes 93%, inodes 40%", relaxed.stdout)
+        self.assertIn("ok   filesystem asset:corpus (/Volumes/Corpus): bytes 45%, inodes 94%", relaxed.stdout)
+
 
 class ProjectPythonSelectionTests(unittest.TestCase):
     """The inherited commands run with AGENTS_PYTHON when it is set, otherwise

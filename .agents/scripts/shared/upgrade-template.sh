@@ -646,7 +646,8 @@ class Upgrade:
                 self.deleted_paths.append(path)
                 return report.applied(f"{path}: removed")
             return self.conflict(path, f"{path}: removed in {self.target}, changed here")
-        before, after = self.blob(old_sha), self.mapped_markdown(path, self.blob(new_sha))
+        raw_before, after = self.blob(old_sha), self.mapped_markdown(path, self.blob(new_sha))
+        before = raw_before if self.same(state, old_mode, raw_before) else self.mapped_markdown(path, raw_before)
         if state is None:
             return self.conflict(path, f"{path}: changed in {self.target}, missing here")
         if self.same(state, new_mode, after):

@@ -545,6 +545,74 @@ class MigrateRules(unittest.TestCase):
         self.assertIn("## filesystem", blocked.stdout)
         self.assertIn("files (.project local tree): 5", blocked.stdout)
 
+    def test_inspect_state_reports_external_pointer_mounts_and_missing_container_sources(self) -> None:
+        ext_fast = self.temp / "mnt-fast"
+        ext_nas = self.temp / "mnt-nas"
+        ext_fast.mkdir()
+        ext_nas.mkdir()
+        self.project_file("runs-data-dir", f"{ext_fast}/project-a/runs\n")
+        self.project_file("zcache-data-dir", f"{ext_fast}/project-a/cache\n")
+        self.project_file("relative-dir", "relative/path\n")
+        self.project_file("multiline-dir", f"{ext_fast}/one\n{ext_fast}/two\n")
+        self.project_file("assets.links", f"dataset={ext_nas}/datasets\n")
+        live_mount = self.worktree / "live-dir"
+        live_mount.mkdir()
+        gone_mount = self.worktree / "archived-run-dir"
+
+        bin_dir = self.temp / "inspect-ext-bin"
+        bin_dir.mkdir(exist_ok=True)
+        df_stub = bin_dir / "df"
+        df_stub.write_text(
+            "#!/bin/sh\n"
+            "mode=$1\n"
+            "target=$2\n"
+            "case \"$target\" in\n"
+            f"  \"{ext_fast}\"*) fs=/dev/nvme1n1; mnt=/mnt/fast ;;\n"
+            f"  \"{ext_nas}\"*) fs=nas:/export; mnt=/mnt/nas ;;\n"
+            "  *) fs=/dev/sda1; mnt=/ ;;\n"
+            "esac\n"
+            "if [ \"$mode\" = \"-Pk\" ]; then\n"
+            "  printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\n'\n"
+            "  printf '%s 1000 500 500 50%% %s\\n' \"$fs\" \"$mnt\"\n"
+            "elif [ \"$mode\" = \"-Ph\" ]; then\n"
+            "  printf 'Filesystem Size Used Avail Use%% Mounted on\\n'\n"
+            "  printf '%s 100G 50G 50G 50%% %s\\n' \"$fs\" \"$mnt\"\n"
+            "elif [ \"$mode\" = \"-Pi\" ]; then\n"
+            "  printf 'Filesystem Inodes IUsed IFree IUse%% Mounted on\\n'\n"
+            "  printf '%s 1000 100 900 10%% %s\\n' \"$fs\" \"$mnt\"\n"
+            "fi\n",
+            encoding="utf-8",
+        )
+        df_stub.chmod(0o755)
+        (bin_dir / "podman").write_text('#!/bin/sh\n[ "$1" = ps ] && [ "$2" = -aq ]\n', encoding="utf-8")
+        (bin_dir / "podman").chmod(0o755)
+        (bin_dir / "docker").write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = ps ]; then printf "c1\\nc2\\n"; exit 0; fi\n'
+            f'printf "/active-worker\\trunning\\t{live_mount}\\t/work\\n"\n'
+            f'printf "/stale-worker\\texited\\t{gone_mount}\\t/runs\\n"\n',
+            encoding="utf-8",
+        )
+        (bin_dir / "docker").chmod(0o755)
+
+        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+        result = subprocess.run(
+            ["bash", str(MIGRATE.with_name("inspect-state.sh"))],
+            cwd=self.worktree, text=True, capture_output=True, timeout=20, env=env,
+        )
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertIn(f"path: {self.worktree} (repository)", result.stdout)
+        self.assertIn(f"path: {ext_fast}/project-a/runs (.project/runs-data-dir)", result.stdout)
+        self.assertNotIn("(.project/zcache-data-dir)", result.stdout)
+        self.assertNotIn("(.project/relative-dir)", result.stdout)
+        self.assertNotIn("(.project/multiline-dir)", result.stdout)
+        self.assertIn(f"path: {ext_nas}/datasets (asset:dataset)", result.stdout)
+        self.assertIn(f"docker: LIVE active-worker (running) mounts {live_mount} at /work\n", result.stdout)
+        self.assertIn(
+            f"docker: LIVE stale-worker (exited) mounts {gone_mount} at /runs (source path missing on host)\n",
+            result.stdout,
+        )
+
 
 class SpecialFileVerification(unittest.TestCase):
     """Verify independently created sockets and existing safe device nodes."""

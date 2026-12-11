@@ -238,6 +238,75 @@ class CredentialTests(unittest.TestCase):
         self.assertIn("warn  credentials: shared.env is readable by others",
                       self.run_script("probe-credentials.sh", "--check", "--shared-file", str(self.shared)).stdout)
 
+    def test_paused_and_excluded_project_rows_skip_network_and_require_reason(self) -> None:
+        self.inventory.write_text(
+            self.inventory.read_text(encoding="utf-8").replace(
+                "  - variable: UNMARKED_API_KEY\n    service: vendor\n    kind: api-key\n    status: active\n",
+                "  - variable: UNMARKED_API_KEY\n    service: vendor\n    kind: api-key\n    status: empty-placeholder\n"
+                "  - variable: UNLISTED_TOKEN\n    service: github\n    kind: repo-token\n    status: active\n",
+            ),
+            encoding="utf-8",
+        )
+        project = self.root / "credentials.yaml"
+        project.write_text(
+            "shared_file: .project/credentials/shared.env\n"
+            "credentials:\n"
+            "  - variable: OPENAI_API_KEY\n"
+            "    required: true\n"
+            "  - variable: EXPIRED_API_KEY\n"
+            "    required: true\n"
+            "    status: excluded\n"
+            "    reason: maintainer excluded pay-as-you-go fallback\n"
+            "  - variable: GEMINI_KEY\n"
+            "    required: true\n"
+            "    status: paused\n"
+            "    reason: waiting for weekly quota reset\n",
+            encoding="utf-8",
+        )
+        checked = self.run_script("probe-credentials.sh", "--check")
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn("ok    credential EXPIRED_API_KEY: excluded in credentials.yaml (maintainer excluded pay-as-you-go fallback)", checked.stdout)
+        self.assertIn("ok    credential GEMINI_KEY: paused in credentials.yaml (waiting for weekly quota reset)", checked.stdout)
+
+        Provider.seen = []
+        probed = self.run_script("probe-credentials.sh")
+        self.assertEqual(probed.returncode, 0, probed.stdout + probed.stderr)
+        self.assertEqual(probed.stdout.splitlines(), [
+            "credential OPENAI_API_KEY: ok (required; GET /models: 200)",
+            "credential EXPIRED_API_KEY: not-probed (required; excluded in credentials.yaml: maintainer excluded pay-as-you-go fallback)",
+            "credential GEMINI_KEY: not-probed (required; paused in credentials.yaml: waiting for weekly quota reset)",
+        ])
+        self.assertEqual(Provider.seen, [("/v1/models", VALUES["OPENAI_API_KEY"])])
+
+        diagnosed = self.run_script("diagnose-environment.sh")
+        self.assertNotIn("FAIL credential", diagnosed.stdout)
+        self.assertIn(
+            "skip credential EXPIRED_API_KEY: not-probed (required; excluded in credentials.yaml: maintainer excluded pay-as-you-go fallback)",
+            diagnosed.stdout,
+        )
+
+        project.write_text(
+            "shared_file: .project/credentials/shared.env\n"
+            "credentials:\n"
+            "  - variable: GEMINI_KEY\n"
+            "    status: paused\n",
+            encoding="utf-8",
+        )
+        missing_reason = self.run_script("probe-credentials.sh", "--check")
+        self.assertEqual(missing_reason.returncode, 1, missing_reason.stdout + missing_reason.stderr)
+        self.assertIn("error credential GEMINI_KEY: marked paused in credentials.yaml without a `reason:`", missing_reason.stdout)
+
+        project.write_text(
+            "shared_file: .project/credentials/shared.env\n"
+            "credentials:\n"
+            "  - variable: GEMINI_KEY\n"
+            "    status: invalid-state\n",
+            encoding="utf-8",
+        )
+        bad_status = self.run_script("probe-credentials.sh", "--check")
+        self.assertEqual(bad_status.returncode, 2, bad_status.stdout + bad_status.stderr)
+        self.assertIn("status `invalid-state` is not one of active, paused, excluded", bad_status.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
