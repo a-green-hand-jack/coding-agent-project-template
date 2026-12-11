@@ -177,6 +177,9 @@ class GovernanceProtocol(unittest.TestCase):
             "asset": REPOSITORY / ".agents/skills/shared/asset-lifecycle/SKILL.md",
             "fakes": REPOSITORY / ".agents/memory/shared/screen-with-scriptable-fakes.md",
             "cred": REPOSITORY / ".agents/skills/shared/credential-setup/SKILL.md",
+            "cost": REPOSITORY / ".agents/memory/shared/provider-cost-routing.md",
+            "llm_cred": REPOSITORY / ".agents/memory/shared/llm-credentials.md",
+            "state_root": REPOSITORY / ".agents/memory/shared/product-state-root.md",
         }
         texts = {key: path.read_text(encoding="utf-8") for key, path in files.items()}
         for key, text in texts.items():
@@ -189,16 +192,93 @@ class GovernanceProtocol(unittest.TestCase):
         self.assertIn("### Coordinator handoff", texts["workflow"])
         self.assertIn("### Reusing an existing worktree for a related Issue", texts["workflow"])
         self.assertIn("git rev-list --count HEAD..origin/<TARGET_BASE> > 0", texts["workflow"])
+        self.assertIn("git hash-object -w --stdin", texts["workflow"])
+        self.assertIn("git update-index --cacheinfo", texts["workflow"])
+        self.assertIn("git checkout-index --prefix=", texts["workflow"])
         self.assertIn("two-stage non-polluting idle gate", texts["supervision"])
         self.assertIn("/proc/pressure/io", texts["supervision"])
         self.assertIn("docker pause", texts["supervision"])
         self.assertIn("tmpfs", texts["supervision"])
         self.assertIn("01777", texts["supervision"])
         self.assertIn("BrokenPipeError", texts["supervision"])
+        self.assertIn("quota-window exhaustion", " ".join(texts["supervision"].split()))
+        self.assertIn(".agents/knowledge/project/", texts["supervision"])
+        self.assertIn("status: paused", texts["cost"])
+        self.assertIn("status: excluded", texts["cost"])
+        self.assertIn("fail-closed", texts["cost"])
+        self.assertIn("status: paused", texts["llm_cred"])
+        self.assertIn(".project/<name>-dir", texts["state_root"])
         self.assertIn("df -i", texts["asset"])
+        self.assertIn("Zero-duplication cutover", texts["asset"])
         self.assertIn("fake-not-a-secret-token", texts["fakes"])
         self.assertIn("[redacted]", texts["fakes"])
         self.assertIn("screen-with-scriptable-fakes", texts["cred"])
+
+    def test_zero_disk_perturbation_index_staging_and_isolated_snapshot_check(self) -> None:
+        git_identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        with tempfile.TemporaryDirectory(prefix="interleaved-stage-") as directory:
+            base = Path(directory)
+            repo = base / "repo"
+            (repo / "pkg").mkdir(parents=True)
+            (repo / "tests").mkdir()
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "pkg/__init__.py").write_text("", encoding="utf-8")
+            (repo / "pkg/lib.py").write_text("def helper_a():\n    return 1\n", encoding="utf-8")
+            subprocess.run(["git", *git_identity, "add", "-A"], cwd=repo, check=True)
+            subprocess.run(["git", *git_identity, "commit", "-qm", "baseline"], cwd=repo, check=True)
+
+            interleaved = (
+                "def helper_a():\n    return 2\n\n"
+                "def helper_b():\n    return 99\n"
+            )
+            lib_file = repo / "pkg/lib.py"
+            lib_file.write_text(interleaved, encoding="utf-8")
+            test_file = repo / "tests/test_lib.py"
+            test_file.write_text(
+                "import unittest\nfrom pkg import lib\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_coupled(self):\n"
+                "        self.assertEqual(lib.helper_a() + lib.helper_b(), 101)\n",
+                encoding="utf-8",
+            )
+            disk_before = lib_file.read_bytes()
+            stat_before = (lib_file.stat().st_ino, lib_file.stat().st_mtime_ns)
+
+            synthesized = "def helper_a():\n    return 2\n"
+            sha = subprocess.run(
+                ["git", "hash-object", "-w", "--stdin"],
+                cwd=repo, input=synthesized, text=True, capture_output=True, check=True,
+            ).stdout.strip()
+            mode = subprocess.run(
+                ["git", "ls-files", "-s", "--", "pkg/lib.py"],
+                cwd=repo, text=True, capture_output=True, check=True,
+            ).stdout.split()[0]
+            subprocess.run(
+                ["git", "update-index", "--cacheinfo", f"{mode},{sha},pkg/lib.py"],
+                cwd=repo, check=True,
+            )
+            subprocess.run(["git", "add", "tests/test_lib.py"], cwd=repo, check=True)
+
+            self.assertEqual(lib_file.read_bytes(), disk_before)
+            self.assertEqual((lib_file.stat().st_ino, lib_file.stat().st_mtime_ns), stat_before)
+
+            in_place = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+                cwd=repo, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(in_place.returncode, 0, in_place.stdout + in_place.stderr)
+
+            snapshot = base / "snapshot"
+            subprocess.run(
+                ["git", "checkout-index", f"--prefix={snapshot}/", "-a"],
+                cwd=repo, check=True,
+            )
+            isolated = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+                cwd=snapshot, capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(isolated.returncode, 0)
+            self.assertIn("AttributeError", isolated.stderr)
 
 
 if __name__ == "__main__":

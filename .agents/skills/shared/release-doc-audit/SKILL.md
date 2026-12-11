@@ -14,7 +14,10 @@ upgrade. Keep drafts explicitly labelled until publication is authorized.
 Use [development-writing's common principles](../development-writing/SKILL.md#common-principles)
 for reader order, self-contained prose, traceable claims, historical evidence,
 proportional visuals and redaction. The steps below apply those principles to
-release claims and publication surfaces; they remain the release procedure.
+release claims and publication surfaces; they remain the release procedure. For
+outward-facing public benchmark dashboards, result showcases or interactive
+replay sites, use the optional skill `public-showcase-audit`
+(`.agents/skills/shared/public-showcase-audit/`, when adopted).
 
 Release order is fixed: integrate the release preparation into the release
 branch (`main`) first, then create the annotated tag **on that merge commit on

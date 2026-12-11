@@ -56,6 +56,30 @@ workers, or create durable artifacts.
    disposition in [`agent-communication`](../agent-communication/SKILL.md#receive-and-reconcile-before-acting)—and
    report substantive updates only on completion, error or a maintainer-agreed
    checkpoint.
+
+   **Separate quota-window exhaustion from transient faults and anchor low-frequency
+   checks to reset windows.** Do not treat rolling-window or multi-day periodic
+   quota exhaustion (for example a 5-hour rolling cap or a 7-day weekly quota) as
+   a transient network error:
+   - Once receipts or provider responses confirm deterministic quota-window
+     exhaustion on a channel, stop short-interval backoff retries and frequent
+     (15–45 minute) supervisory wakeup timers against that channel immediately so
+     multi-day waits do not burn coordinator turns with zero progress.
+   - Record or update a cross-session runnable-coverage and quota-reset ledger in
+     `.agents/knowledge/project/` (registered in `.agents/content-registry.yaml`
+     with an explicit `refresh_after` condition, and free of secret values or raw
+     local paths; per-run operational receipts remain under `.project/runs/`),
+     separating:
+     1. runnable scope already completed on the current host;
+     2. quota-blocked tail units per channel together with the observed server
+        reset timestamp (or the probe timestamp plus window-duration estimate when
+        the upstream omits an exact reset timestamp);
+     3. scope gated on external hardware or dedicated accelerator endpoints.
+   - Lower supervisory check frequency to align with the earliest quota-reset
+     window (for example a one-shot timer scheduled after the earliest observed
+     reset timestamp, or low-frequency ~12-hour checks when only an estimated
+     window is known), and resume batch execution only after observing that quota
+     on the target channel has recovered.
 8. Schedule and size the concurrency (`speed-and-parallelism-by-measurement`).
    - Run independent work units concurrently; queue only a real dependency.
    - Start a downstream step (review, the next stage) when its upstream unit

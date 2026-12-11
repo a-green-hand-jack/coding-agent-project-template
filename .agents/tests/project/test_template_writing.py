@@ -100,3 +100,78 @@ class WritingTests(unittest.TestCase):
 
         for text in (skill, macro, template):
             self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")
+
+    def test_public_showcase_audit_optional_skill_and_omission_safe_routing(self):
+        import shutil
+        import sys
+        sys.path.insert(0, str(ROOT / ".agents/scripts/shared"))
+        import content_registry as catalog
+
+        registry = catalog.loads((ROOT / ".agents/content-registry.yaml").read_text(encoding="utf-8"))
+        entries = {entry["path"]: entry for entry in registry["entries"]}
+        self.assertIn(".agents/skills/shared/public-showcase-audit/", entries)
+        entry = entries[".agents/skills/shared/public-showcase-audit/"]
+        self.assertEqual(entry["kind"], "skill")
+        self.assertEqual(entry["scope"], "shared_with_adaptation")
+        self.assertTrue(entry.get("optional"))
+
+        showcase_dir = ROOT / ".agents/skills/shared/public-showcase-audit"
+        skill = (showcase_dir / "SKILL.md").read_text(encoding="utf-8")
+        cases = (showcase_dir / "references/showcase-cases.md").read_text(encoding="utf-8")
+        for text in (skill, cases):
+            self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")
+
+        flat_skill = " ".join(skill.split())
+        for phrase in (
+            "Zero LLM",
+            "<stem>.md",
+            "<stem>.<locale>.md",
+            "ignore_patterns(\"*.zh.md\")",
+            "immutable frozen batch manifest",
+            "wave1-core",
+            "strict-compliance primary metric (solid bar)",
+            "surface completion rate (dashed under-bar)",
+            "gh api repos/<owner>/<repo>/pages",
+            "raw.githubusercontent.com",
+            "1,024 MB",
+            "<select>",
+        ):
+            self.assertIn(phrase, flat_skill)
+
+        for phrase in ("**Weaker:**", "**Rewrite:**", "Zero LLM", "wave1-core", "wave2-expansion"):
+            self.assertIn(phrase, cases)
+
+        dev_writing = (ROOT / ".agents/skills/shared/development-writing/SKILL.md").read_text(encoding="utf-8")
+        rel_audit = (ROOT / ".agents/skills/shared/release-doc-audit/SKILL.md").read_text(encoding="utf-8")
+        for text in (dev_writing, rel_audit):
+            self.assertIn("`public-showcase-audit`", text)
+            self.assertNotIn("](../public-showcase-audit/", text)
+
+        with tempfile.TemporaryDirectory(prefix="omit-showcase-") as directory:
+            copy_root = Path(directory) / "repo"
+            copy_root.mkdir()
+            subprocess.run(["git", "init", "-q", str(copy_root)], check=True)
+            listed = subprocess.run(
+                ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                cwd=ROOT, check=True, capture_output=True, text=True,
+            ).stdout
+            for rel in filter(None, listed.split("\0")):
+                if rel.startswith(".agents/skills/shared/public-showcase-audit/"):
+                    continue
+                src, dst = ROOT / rel, copy_root / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if src.is_symlink():
+                    dst.symlink_to(src.readlink())
+                elif src.is_file():
+                    shutil.copy2(src, dst)
+            subprocess.run(["git", "add", "-A"], cwd=copy_root, check=True)
+            env = {**dict(subprocess.os.environ), "AGENTS_PYTHON": sys.executable}
+            subprocess.run(
+                ["bash", ".agents/scripts/shared/check-development.sh", "--write-indexes"],
+                cwd=copy_root, env=env, capture_output=True, text=True, check=False,
+            )
+            checked = subprocess.run(
+                ["bash", ".agents/scripts/shared/check-development.sh"],
+                cwd=copy_root, env=env, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)

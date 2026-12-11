@@ -1,32 +1,36 @@
 # Release notes
 
-## v0.1.49 — 多会话协同、虚拟环境探测、Inode 巡检与宏观写作规程
+## v0.1.50 — 公开展示面审计、同文件零扰动暂存、配额降频与磁盘高水位巡检
 
 ### 版本变化
 
-- **共享脚本自动探测仓库根 `.venv`（#220）**：`check-development.sh`、`diagnose-environment.sh`、`migrate-assets.sh`、`probe-credentials.sh` 与 `upgrade-template.sh` 统一按 `AGENTS_PYTHON` → `.project/venv/bin/python3` → `.venv/bin/python3` → `PATH` 上 `python3` 的顺序选择解释器；同步更新 `diagnose-environment.sh` 缺失依赖提示与 `DEV.md`、`README.md`。
-- **文件系统 Inode 与本地小文件总数巡检（#222）**：`inspect-state.sh` 新增 `## filesystem` 段，以 POSIX 兼容方式报告仓库根（及不同挂载点上的 `.project`）的字节与 Inode 占用（`df -Ph` / `df -Pi`），并在 `## project state` 中用不跟随外部软链接、不跨设备的 `find -P .project -xdev -type f` 统计本地目录树总文件数，保持退出码契约（`0` / `3`）不变；`asset-lifecycle` 补充迁移与落盘前兼顾字节余量与 Inode 余量、避免海量散文件耗尽 Inode 的指引。
-- **多会话协同与并行 PR 集成规程（#216、#221）**：
-  - `project-memory-governance` 新增客户端私有记忆收割检查点（里程碑收尾、发版或换班前归并至 `.agents/`，不自动扫描或删除外部目录）；
-  - `issue-workflow` 新增主协调者换班协议（`Coordinator handoff`）、复用既有 worktree 连续承接关联 Issue 的分支规程（区分前序 PR 已合并与 stacked PR），以及 `Merge` 阶段目标分支已前进但零文本冲突时的语义耦合检查与按需试合并重跑 `<LOCAL_CHECK>`；
-  - `agent-communication` 明确跨会话 **No-FYI** 准则，以及承担消息接收职责的协调会话向维护者提问须用纯文本选项与推荐项、禁用使 pane 进入 `blocked` 状态的交互式弹窗工具。
-- **共享宿主机与慢速存储长任务监督（#217）**：`long-running-supervision` 补充自检后台任务在客户端周期性空闲强制唤醒时的最小占位静默处置、两级无污染门禁（`/proc/pressure/io` 为 `0–100` 阻塞百分比、等待循环禁高频建删容器、挂起容器 I/O 用 `docker pause` 而非 `SIGSTOP`），以及慢盘按批复用单容器与 `tmpfs` 批处理注意事项（重置 `01777` 权限、流式 tar 排空尾部零块、`finally` 单次恢复属主、CPU 亲和性与并发上限）。
-- **目录删除/迁移残留清理与离线占位凭据哨兵（#218、#223）**：`engineering-change` 新增 `Removing or relocating tracked directories` 收尾步骤（并在 `project-memory-governance` 交叉引用），在删除或迁移受跟踪目录后核对索引与磁盘残留、逐项清理可重建缓存并用 `rmdir` 移除空目录、保留未知文件与软链接；`screen-with-scriptable-fakes` 与 `credential-setup` 补充离线假边界占位凭据的可读非机密哨兵命名规则（防按值全文脱敏误伤与秘密扫描误报）。
-- **宏观设计 / 论文定位类 Discussion 写作规范（#216、#219）**：`development-writing` 明确缺陷/改进 Issue、PR 与报告首句使用不含内部键名的自然语言；保留 `ideas.yml` / `q-a.yml` 与 `writing.py` 命令行接口不变，新增宏观蓝图 Discussion 双贴结构、原生 Markdown 表格、矢量 PDF + 固定 SHA 同源 PNG 预览与视觉检查、预期示意标注、科学克制文风与完整可点击 URL 规程，并附带 `references/macro-discussion.md` 对照案例与 `templates/research-blueprint.md` 参考模板。
+- **公开展示面与开发面分离及自明性审计（[#225](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/225)）**：新增可选共享技能 `public-showcase-audit`（`.agents/skills/shared/public-showcase-audit/`，含 `references/showcase-cases.md` 对照改写案例），并在 `development-writing` 与 `release-doc-audit` 补充省略安全的行内路径路由：
+  - 明确公开展示面必公开科学契约与必剥离工程管线细节对照表，摒弃教学腔与防御性工程自辩；
+  - 区分有大模型参与的角色指令与零大模型参与的确定性验证源码（直接公开高亮核心代码并标明 `Zero LLM`），确立同目录 `<stem>.md` 英文权威运行输入 + `<stem>.<locale>.md`（如 `.zh.md`）读者译本配对、运行时容器物理剥离译本及四项结构/脱敏不变量单测；
+  - 确立多波次题库扩充下「排行榜对称分母锚定不可变冻结批次清单」与「题库目录全量即时上线」解耦规则，以及任务拓扑卡、轨迹叠加缩略图、「严苛合规率实心条 + 表面完成率虚线底条」同轴对比图与亮暗主题柔和代码底色规范；
+  - 规定导出黑名单单测 + 无头浏览器渲染截图实看双门禁，并补充 GitHub Pages 双孤儿分支首次 API 激活、`raw.githubusercontent.com` 懒加载缓存破坏参数、`1,024 MB` 单站上限多仓分片 `HTTP 200` 抽检与自定义 DOM 下拉组件四项平台检查。
+- **共享检出同文件交错改动的零磁盘扰动暂存与纯快照门禁（[#226](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/226)）**：`issue-workflow` 的 `Shared boundaries` 补充多会话在共享 `dev` 检出同时编辑同一公共文件不同区块时的提交隔离规程——禁止用 `git stash`、`git checkout --` 或覆盖磁盘源文件拆分他人改动，改以 `HEAD:<path>` 内存合成后通过 `git hash-object -w --stdin` 与 `git update-index --cacheinfo` 直接写入暂存索引；只要工作区仍残留其他会话未暂存修改或未跟踪文件，提交推送前须通过 `git checkout-index --prefix="<tmpdir>/" -a` 导出纯暂存快照并在隔离索引下独立跑通 `check-development.sh` 与 `<LOCAL_CHECK>`。
+- **跨渠道配额重置账本、降频巡检与禁用凭据硬阻断（[#227](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/227)）**：
+  - `long-running-supervision` 第 7 条区分瞬时传输错误与滚动/周期配额窗口耗尽，要求停止已耗尽渠道的高频轮询，在 `.agents/knowledge/project/` 维护带 `refresh_after` 的已完成范围、各渠道重置时间尾项与外部硬件门控账本，并将巡检频率下调对齐至最早重置窗口；
+  - `provider-cost-routing`、`llm-credentials`、`credential-inventory` 与 `probe-credentials.sh` 协同支持在项目 `credentials.yaml` 行级标记 `status: paused | excluded`（强制附带 `reason:`）：产品运行入口须 fail-closed 拒绝调用停用凭据，`probe-credentials.sh` 在 `--check` 中校验原因并在探测模式下跳过网络请求（输出 `not-probed`，由 `diagnose-environment.sh` 归为 `skip`），无需改动整机共享凭据文件。
+- **磁盘高水位预警、外置子目录指针挂载巡检与删源窗口双目录读取（[#228](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/228)）**：
+  - `diagnose-environment.sh` 对仓库根、`.project`、`.project/*-dir` 单行绝对路径指针及 `assets.links`/`assets/*` 目标按挂载点去重检查字节与 Inode 占用率（兼容 Linux 与 macOS 9 列 `df -Pi`，默认阈值 `DISK_WARN_PCT=90`），超阈值输出非阻断 `warn` 并维持退出码不变；
+  - `inspect-state.sh` 按挂载点去重报告上述外置挂载盘的字节与 Inode 概览，并在 `## containers mounting this worktree` 中对宿主机源路径已移走或不存在的容器追加 `(source path missing on host)` 提示（保持 `exit 3` 门禁契约不变）；
+  - `product-state-root` 与 `asset-lifecycle` 补充 `.project/<name>-dir` 单一路径解析器、`migrate-project.rules` 登记约定，以及人工确认删源前并存窗口内「指针先行切向新盘止涨 + 读取侧按 `[外置指针目录, 本地默认子目录]` 优先级扫描并按主键去重」的无损切换模式。
 
 ### 用户影响
 
-采用仓库根 `.venv` 的下游项目无需额外软链接或手工导出 `AGENTS_PYTHON` 即可直接运行全部共享检查与升级脚本；运维巡检可提前识别字节充足但小文件耗尽 Inode 的风险；长期多会话、慢盘批处理与科研/架构宏观 Discussion 协作获得开箱可用的共享技能规程。本次更新保持 `content-registry.yaml` schema 2、现有 `.project/venv` 优先级与 `writing.py` 接口完全向后兼容。
+维护公开基准排行榜或评测展示站的项目可按需启用 `public-showcase-audit` 守住展示面脱敏、双语同步与分母对称；不具备公开展示站的项目无需引入任何额外文件或依赖。多会话共享 `dev` 并行提交、跨天多渠道配额等待及大容量外置数据盘卸载场景获得开箱即用的防破红、防误扣费与磁盘水位预警支持。本次更新保持 `content-registry.yaml` schema 2、既有 `credentials.yaml` 默认行语义及共享脚本退出码契约完全向后兼容。
 
 ### 验证与边界
 
-本版在本地 `dev` 分支通过 `check-development.sh`（136 项注册记录、六类目录、链接与索引一致）、`check-shells.sh`（11 个 Shell 文件）、`diagnose-environment.sh`、`inspect-state.sh` 及全部 201 项模板单元测试（含 `.venv`/`.project/venv`/`AGENTS_PYTHON` 五脚本优先级、Inode 与深层小文件计数及退出码 3、旧目录残留清理与用户文件/软链接保留夹具、宏观 Discussion 文档契约及历史版本升级回归）。`inspect-state.sh` 的容器阻塞分支与多版本 `gh` 分支保护场景使用离线替身脚本覆盖；本机实测为 Linux 环境，macOS 兼容性通过 POSIX `df -Pk`/`df -Ph`/`df -Pi` 与 `find -P -xdev` 约束保证。关联反馈：#216、#217、#218、#219、#220、#221、#222、#223。
+本版在本地 `dev` 分支通过 `setup-worktree.sh`、`check-development.sh`（137 项注册记录、六类目录、链接与索引一致）、`check-shells.sh`（11 个 Shell 文件）、`diagnose-environment.sh`（在本机 `/` 分区 92% 水位下实测输出非阻断 `warn` 且退出码为 `0`）、`inspect-state.sh` 及全部 206 项模板单元测试（含 `public-showcase-audit` 省略兼容性、同文件交错改动零磁盘扰动暂存与纯暂存快照捕获缺失符号、`credentials.yaml` 的 `paused`/`excluded` 零网络探测与原因校验、Linux 与 macOS 9 列 `df -Pi` 高水位桩测试、外置 `*-dir` 挂载点去重与悬空容器源路径标注，以及 `v0.1.49 -> v0.1.50` 等全量历史版本升级回归；顺带补齐 `upgrade-template.sh` 连续版本升级下 `path_mappings` 已映射 Markdown 基底比较与多引用目录测试夹具）。关联反馈：[#225](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/225)、[#226](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/226)、[#227](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/227)、[#228](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/228)。
 
-### Upgrading a project from v0.1.48
+### Upgrading a project from v0.1.49
 
-**Command only.** 按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.49/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)执行升级即可自动更新共享脚本、技能、记忆条目以及 `development-writing` 新增的参考案例与蓝图模板，并保留各项目的 `## In this repository` 适配段。
+**Command only.** 按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.50/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)执行升级即可自动更新共享脚本、技能、知识与记忆条目，并保留各项目的 `## In this repository` 适配段；构建公开展示站或评测看板的项目可按升级报告的 `new optional content` 提示按需提取采用 `public-showcase-audit`，无公开展示面的项目直接保持省略即可。
 
-[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.48...v0.1.49)
+[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.49...v0.1.50)
 
 ## Starting from this template
 

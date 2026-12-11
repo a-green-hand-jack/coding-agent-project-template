@@ -11,7 +11,9 @@ PRs, comments or commits, and see
 [Macro design and research-blueprint discussions](#macro-design-and-research-blueprint-discussions)
 for macro design or paper-positioning blueprints. Release preparation and its rendered-page/version checks remain
 in [release-doc-audit](../release-doc-audit/SKILL.md), which uses the common
-principles below. Writing or reviewing never authorizes a commit, send, push,
+principles below; outward-facing public benchmark dashboards, result showcases
+and interactive replay sites follow the optional skill `public-showcase-audit`
+(`.agents/skills/shared/public-showcase-audit/`, when adopted). Writing or reviewing never authorizes a commit, send, push,
 PR, merge or publication.
 
 ## Draft a record

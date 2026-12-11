@@ -373,6 +373,9 @@ class UpgradeFromAnOlderReleaseTests(unittest.TestCase):
         cases = references + 'four-cases.md'
         local_cases = '.agents/skills/shared/development-writing/local-four-cases.md'
         (project/cases).rename(project/local_cases)
+        for child in list((project/references).iterdir()):
+            (project/local_references).mkdir(parents=True, exist_ok=True)
+            child.rename(project/local_references/child.name)
         (project/references).rmdir()
         data['path_mappings'] += [{'from': references, 'to': local_references}, {'from': cases, 'to': local_cases}]
         registry.write_text(catalog.dumps(data))

@@ -535,6 +535,37 @@ distinguishes rule/fixture coverage from a real authorized handoff.
     you changed (never `git add -A` or `git add .`), commit, and push at once, so
     the shared `<BASE>` never carries an unpushed commit of yours. A push refused
     because `origin/<BASE>` moved is reported, not forced.
+    - **Interleaved same-file edits (zero-disk-perturbation index staging):** when a
+      file authorized for your commit also contains uncommitted hunks from another
+      concurrent session (such as `.agents/content-registry.yaml`, a shared CLI
+      entrypoint or a shared test module), never split hunks on disk with
+      `git stash`, `git checkout -- <file>` or temporary file overwrites that would
+      disturb concurrent readers, editors or live runs. Instead, synthesize
+      `git show HEAD:<path>` plus only your own hunks in memory or an out-of-tree
+      buffer, write the resulting blob directly to the object store
+      (`sha=$(git hash-object -w --stdin)`), and update the index without changing
+      a single working-tree byte on disk
+      (`git update-index --cacheinfo <mode>,"$sha",<path>`, preserving `<mode>`
+      from `git ls-files -s -- <path>`, or `--add --cacheinfo <mode>,"$sha",<path>`
+      for a new file), then inspect `git diff --cached`.
+    - **Pure staged-snapshot gate before committing in a dirty shared checkout:**
+      testing in place while another session's unstaged edits or untracked files
+      remain in the checkout tests a mixed tree and can miss references from your
+      staged change to another session's unstaged symbols. Whenever any unstaged
+      modification or untracked file from concurrent work remains, export the
+      staged index to an isolated scratch directory
+      (`git checkout-index --prefix="<tmpdir>/" -a`), initialize a local index
+      there (`git -C "<tmpdir>" init -q && git -C "<tmpdir>" add -A` so Git-backed
+      checks such as `check-development.sh` resolve tracked files and `120000`
+      symlink modes without touching the shared `.git`), pass the checkout's
+      resolved `AGENTS_PYTHON` when `.project/venv` or `.venv` provides Python
+      dependencies, and pass `bash .agents/scripts/shared/check-development.sh`
+      and `<LOCAL_CHECK>` inside `<tmpdir>` before committing and pushing at once
+      (removing `<tmpdir>` afterward). This read-only pre-commit verification
+      export never substitutes for a Herdr worktree during development, is not
+      required when the working tree holds no other session's unstaged or untracked
+      changes, and complements Merge step 4's cross-branch semantic integration
+      check.
   - When `git pull --ff-only` fails because of someone else's local changes or
     commits, report and wait.
   - Close-out migrates state into `.project/migrations/<worktree-dir>-<UTC-timestamp>/`,

@@ -328,4 +328,91 @@ for links_file in "${links_files[@]}"; do
   done < "$links_file"
 done
 
+disk_warn_pct=${DISK_WARN_PCT:-90}
+if [[ ! "$disk_warn_pct" =~ ^[0-9]+$ ]] || (( disk_warn_pct < 1 || disk_warn_pct > 100 )); then
+  printf 'warn invalid DISK_WARN_PCT=%s; using 90\n' "$disk_warn_pct"
+  disk_warn_pct=90
+fi
+df_mount_key() {
+  df -Pk "$1" 2>/dev/null | awk 'NR==2 {fs=$1; for (i=1; i<=5; i++) sub(/^[^[:space:]]+[[:space:]]+/, ""); print fs "\t" $0}'
+}
+df_last_pct() {
+  awk 'NR==2 {
+    pct = ""
+    for (i = 3; i < NF; i++) {
+      if ($i ~ /^[0-9]+%$/ && $(i-1) ~ /^-?[0-9]+$/ && $(i-2) ~ /^-?[0-9]+$/) {
+        pct = $i
+        sub(/%$/, "", pct)
+      }
+    }
+    if (pct != "") print pct
+  }'
+}
+read_pointer_file() {
+  local line found=
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line=${line%$'\r'}
+    [[ -n "$line" ]] || continue
+    [[ -z "$found" && "$line" == /* ]] || return 1
+    found=$line
+  done < "$1"
+  [[ -n "$found" ]] && printf '%s\n' "$found"
+}
+seen_mounts=
+check_filesystem_headroom() {
+  local label=$1 raw=$2 probe mnt mount_point bytes_pct inodes_pct warned=0
+  [[ "$raw" == /* ]] || return 0
+  probe=$raw
+  while [[ ! -e "$probe" && "$probe" != / ]]; do
+    probe=$(dirname "$probe")
+  done
+  [[ -e "$probe" ]] || return 0
+  mnt=$(df_mount_key "$probe" || true)
+  [[ -n "$mnt" ]] || return 0
+  printf '%s' "$seen_mounts" | grep -qxF -- "$mnt" && return 0
+  seen_mounts+="$mnt"$'\n'
+  mount_point=${mnt#*$'\t'}
+  bytes_pct=$(df -Pk "$probe" 2>/dev/null | df_last_pct || true)
+  inodes_pct=$(df -Pi "$probe" 2>/dev/null | df_last_pct || true)
+  if [[ -n "$bytes_pct" ]] && (( bytes_pct >= disk_warn_pct )); then
+    printf 'warn filesystem %s (%s) bytes at %s%% (threshold %s%%): archive or configure an external data directory; see .agents/skills/shared/asset-lifecycle/\n' "$label" "$mount_point" "$bytes_pct" "$disk_warn_pct"
+    warned=1
+  fi
+  if [[ -n "$inodes_pct" ]] && (( inodes_pct >= disk_warn_pct )); then
+    printf 'warn filesystem %s (%s) inodes at %s%% (threshold %s%%): archive or consolidate small files; see .agents/skills/shared/asset-lifecycle/\n' "$label" "$mount_point" "$inodes_pct" "$disk_warn_pct"
+    warned=1
+  fi
+  if [[ $warned == 0 && -n "$bytes_pct" ]]; then
+    if [[ -n "$inodes_pct" ]]; then
+      printf 'ok   filesystem %s (%s): bytes %s%%, inodes %s%%\n' "$label" "$mount_point" "$bytes_pct" "$inodes_pct"
+    else
+      printf 'ok   filesystem %s (%s): bytes %s%%\n' "$label" "$mount_point" "$bytes_pct"
+    fi
+  fi
+}
+check_filesystem_headroom repository "$root"
+if [[ -e .project ]]; then
+  check_filesystem_headroom .project "$root/.project"
+  for ptr in .project/*-dir; do
+    [[ -f "$ptr" && ! -L "$ptr" ]] || continue
+    if ptr_target=$(read_pointer_file "$ptr"); then
+      check_filesystem_headroom "$ptr" "$ptr_target"
+    fi
+  done
+fi
+for links_file in "${links_files[@]}"; do
+  [[ -f "$links_file" ]] || continue
+  while IFS='=' read -r name target || [[ -n "$name" ]]; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    target=${target%$'\r'}
+    [[ "$target" == /* ]] || continue
+    check_filesystem_headroom "asset:$name" "$target"
+  done < "$links_file"
+done
+[[ -d assets ]] && for asset_link in assets/*; do
+  [[ -L "$asset_link" ]] || continue
+  asset_target=$(readlink "$asset_link" 2>/dev/null || true)
+  [[ "$asset_target" == /* ]] && check_filesystem_headroom "$asset_link" "$asset_target"
+done
+
 exit "$fail"

@@ -1,7 +1,7 @@
 ---
 name: product-state-root
-date: 2026-10-15
-source: Issue #42, harvested from a downstream adopter of this template
+date: 2026-12-11
+source: Issue #42, harvested from a downstream adopter of this template; Issue #228 (optional external subdirectory pointer files)
 applies_to: repositories whose product commands keep persistent state per worktree under the worktree's `.project/`
 ---
 
@@ -21,6 +21,17 @@ applies_to: repositories whose product commands keep persistent state per worktr
    from `setup-project.sh`.
 3. **Teardown migrates the state the marker points to** (see
    [`issue-close-out.md`](issue-close-out.md)).
+4. **Heavy cold or archive subdirectories may be offloaded through optional
+   single-line pointer files under `.project/`.** When `.project/` stays on fast
+   primary storage for virtual environments, credential links, locks and sockets
+   while a heavy subdirectory (such as large run archives) lives on a separate
+   high-capacity mount, redirect only that subdirectory with an optional file
+   `.project/<name>-dir` holding one absolute path (rejecting relative, empty or
+   multi-line values) and no credentials. Project setup (`setup-project.sh`) and
+   product commands consume `.project/<name>-dir` through the same single path
+   resolver, and the project declares the pointer file's teardown disposition in
+   `.agents/scripts/project/migrate-project.rules`. Projects without external
+   volumes need no `*-dir` files.
 
 ## Why
 
@@ -55,5 +66,12 @@ Then:
    directory has no marker, continue with `DEFAULT_ROOT`.
 4. Check a command started from a subdirectory of a worktree, with a fresh
    environment and `STATE_ENV` unset, writes under that worktree's state root.
+5. When a heavy subdirectory uses an optional `.project/<name>-dir` pointer,
+   resolve it inside the same single resolver (falling back to `.project/<name>`
+   when the pointer file is absent, and failing explicitly on a relative or
+   multi-line value), register `<name>-dir` in
+   `.agents/scripts/project/migrate-project.rules`, and follow the coexistence
+   cutover in [`../../skills/shared/asset-lifecycle/SKILL.md`](../../skills/shared/asset-lifecycle/SKILL.md#before-moving-replacing-or-deleting-a-directory)
+   while an old local directory awaits human deletion approval.
 
 A product without persistent state does not need this record.

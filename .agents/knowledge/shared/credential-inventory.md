@@ -1,7 +1,7 @@
 ---
 name: credential-inventory
-date: 2026-10-24
-source: .agents/scripts/probe-credentials.sh, setup-worktree.sh and diagnose-environment.sh as released in v0.1.16 (Issue #70), and their tests in the template's .agents/tests/test_template_credentials.py; moved here from llm-credentials in Issue #87
+date: 2026-12-11
+source: .agents/scripts/probe-credentials.sh, setup-worktree.sh and diagnose-environment.sh as released in v0.1.16 (Issue #70) and updated for project-level paused/excluded rows (Issue #227), and their tests in the template's .agents/tests/project/test_template_credentials.py; moved here from llm-credentials in Issue #87
 applies_to: repositories that adopt llm-credentials and name their credentials in a device inventory.yaml and a project credentials.yaml
 ---
 
@@ -51,18 +51,26 @@ credentials:
     exposed_as: GEMINI_API_KEY             # the name the consumer reads, when it differs
     consumer: gemini CLI in the sandbox runner
     required: true                         # false: problems only warn
+    status: active                         # optional: active (default) | paused | excluded
     overrides: GOOGLE_GEMINI_BASE_URL      # set in CREDENTIAL_DIR/overrides.env on this machine
+  - variable: BACKUP_PAYG_API_KEY
+    consumer: fallback runner
+    required: false
+    status: excluded                       # paused or excluded requires a reason and is never probed or passed to subprocesses
+    reason: maintainer excluded pay-as-you-go fallback for this repository
 ```
 
 - `bash .agents/scripts/shared/probe-credentials.sh --check` reads no network. It
-  reports a variable without a row, an empty variable not marked, and each
+  reports a variable without a row, an empty variable not marked, each project
+  row marked `paused` or `excluded` without a `reason:`, and each active
   project row that is missing, an empty placeholder, retired or unset.
   `setup-worktree.sh` runs it and fails on an error. With
   `--shared-file <path>` it checks a device's inventory without a project.
-- `bash .agents/scripts/shared/probe-credentials.sh` runs the probes and prints
-  `credential <name>: ok | failed | not-probed (...)`;
-  `diagnose-environment.sh` shows these lines and fails on a required
-  credential that failed.
+- `bash .agents/scripts/shared/probe-credentials.sh` runs the probes for active
+  rows, skips `paused` or `excluded` project rows without touching the network,
+  and prints `credential <name>: ok | failed | not-probed (...)`;
+  `diagnose-environment.sh` shows these lines (mapping `not-probed` to `skip`)
+  and fails on a required active credential that failed.
 - A device without the shared file (a CI runner, another machine) only skips.
 
 ## Evidence

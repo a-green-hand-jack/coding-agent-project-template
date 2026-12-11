@@ -32,6 +32,7 @@ concrete project release examples outside shared packages.
 - [issue-workflow](issue-workflow/SKILL.md) — Scope, dispatch, protect acceptance inputs, integrate and close an Issue with explicit ownership.
 - [long-running-supervision](long-running-supervision/SKILL.md) — Observe and recover long runs through the product public CLI.
 - [project-memory-governance](project-memory-governance/SKILL.md) — Classify, register and migrate development content without losing provenance or authority.
+- [public-showcase-audit](public-showcase-audit/SKILL.md) — Separate the public showcase plane from development internals and audit bilingual parity, frozen-wave denominators, self-evident visuals and static-hosting gates.
 - [release-doc-audit](release-doc-audit/SKILL.md) — Draft readable release narratives and audit rendered output, versions and upgrade paths.
 - [template-adoption](template-adoption/SKILL.md) — Adapt the target repository's rules, product paths and acceptance commands.
 - [template-feedback](template-feedback/SKILL.md) — Adapt the canonical template URL, labels and upstream Issue fields.

@@ -55,6 +55,7 @@ from pathlib import Path
 PROJECT_FILE = "credentials.yaml"
 KINDS = ("api-key", "oauth-token", "subscription-key", "repo-token")
 STATUSES = ("active", "empty-placeholder", "retired", "rotate")
+PROJECT_STATUSES = ("active", "paused", "excluded")
 REQUIRED_FIELDS = ("variable", "service", "kind", "status")
 NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 TIMEOUT = 10
@@ -243,6 +244,12 @@ def main(arguments: list[str]) -> int:
     for need in needs:
         if not NAME.match(need.get("variable", "")):
             raise Failure(f"{PROJECT_FILE}:{need['_line']}: each row needs a `variable:` name")
+        project_status = need.get("status", "active")
+        if project_status not in PROJECT_STATUSES:
+            raise Failure(
+                f"{PROJECT_FILE}:{need['_line']}: status `{project_status}` is not one of {', '.join(PROJECT_STATUSES)}"
+            )
+        need["status"] = project_status
         need["required"] = need.get("required", "true") != "false"
     if shared_arg is None and not project.is_file():
         print(f"skip  credentials: no {PROJECT_FILE} (llm-credentials)")
@@ -286,6 +293,14 @@ def main(arguments: list[str]) -> int:
             check_inventory(rows, values, out)
         for need in needs:
             name = need["variable"]
+            project_status = need.get("status", "active")
+            if project_status in ("paused", "excluded"):
+                reason = need.get("reason", "").strip() or need.get("notes", "").strip()
+                if not reason:
+                    out.check("error", f"credential {name}: marked {project_status} in {PROJECT_FILE} without a `reason:`")
+                else:
+                    out.check("ok", f"credential {name}: {project_status} in {PROJECT_FILE} ({reason})")
+                continue
             problem = project_row_problem(need, by_name.get(name) if rows is not None else {}, values)
             if problem:
                 out.check(level(need), f"credential {name}: {problem}")
@@ -302,6 +317,12 @@ def main(arguments: list[str]) -> int:
     failed_required = False
     for need in needs:
         name = need["variable"]
+        project_status = need.get("status", "active")
+        if project_status in ("paused", "excluded"):
+            reason = need.get("reason", "").strip() or need.get("notes", "").strip()
+            detail = f"{project_status} in {PROJECT_FILE}" + (f": {reason}" if reason else "")
+            out.line(f"credential {name}: not-probed ({label(need)}{detail})")
+            continue
         if rows is None:
             out.line(f"credential {name}: not-probed ({label(need)}no inventory.yaml beside the shared file)")
             continue
