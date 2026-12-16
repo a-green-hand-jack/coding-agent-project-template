@@ -5,29 +5,26 @@ release payloads. Product code stays in the declared product tree, human docs
 stay at the root, and runtime state stays in ignored `.project/`. External assets
 keep their existing manifest/link policy.
 
-## Six categories
+## Layout
 
-| Category | Authority |
-| --- | --- |
-| `execution/` | Execution governance contracts; no template execution engine |
-| `tests/` | Development checks and fixtures |
-| `memory/` | Decisions, rationale and historical evidence |
-| `knowledge/` | Current sourced facts and refresh conditions |
-| `skills/` | Repeatable procedures and failure boundaries |
-| `scripts/` | Public development commands and their implementation |
+Create directories when they have content. Put commands in `scripts/`, procedures
+in `skills/<name>/SKILL.md`, development checks in `tests/` and topic records in
+`memory/`. Use `kind: memory` for decisions and reasons and `kind: knowledge`
+for sourced observations with a refresh condition. See [decision](memory/entry-template.md)
+and [fact](memory/knowledge-template.md) templates. Execution contracts can use
+`execution/` when needed. Run state belongs in `.project/`.
 
-Each category has `shared/` and `project/`, and the category and both groups
-have `AGENTS.md` plus a real relative `CLAUDE.md -> AGENTS.md` symlink (Git mode
-120000). Shared may be empty. Deeper governance entries require an actual
-boundary; individual skills use `SKILL.md`, not another AGENTS. The registry
-policy explicitly lists allowed category-root files such as `entry-template.md`.
-Do not add README files here.
+Registry scope controls reuse at any depth. Project-owned files may coexist
+with shared packages. Keep shared guidance neutral and put local adaptations
+in the trailing `## In this repository` section of the skill or record.
+Keep template maintenance, harvest and template tests at `scope: template`.
+Preserve registered local layouts on upgrade. Use a nested AGENTS only for
+distinct rules and pair it with a relative `CLAUDE.md -> AGENTS.md` symlink.
+Do not add README files or empty groups. Indexes are optional.
 
-Physical grouping is not reuse permission. Template-maintenance tests, harvest
-and template history live in `project/` but retain `scope: template`; downstream
-projects do not copy them. `shared_with_adaptation` retains the trailing
-`## In this repository` section. Do not generalize local implementations merely
-to fill shared directories.
+Scripts use public project commands. Keep destructive actions explicit and
+check their preconditions. Test observable risks. Fixture results do not
+establish product behavior or live agent delivery.
 
 ## Naming
 
@@ -49,13 +46,15 @@ record or standalone script. `default_scope` preserves upgrade semantics; it
 never makes an unregistered tracked file pass validation.
 
 Schema 2 entries require stable `id`, `path`, `kind`, `scope`, `owner`, `summary`,
-`status`, `source`, `updated`, plus adaptation/refresh/replacement fields as
-applicable. IDs are allocated once and survive renames. Unknown historical
-metadata is `unknown`; preserve partial dates. Registry owns paths, ownership,
+`status`, `source`, plus adaptation/refresh/replacement fields as applicable.
+Use Git for edit history. Legacy `updated` dates are optional historical
+observations. Do not refresh them on edits or add placeholders. Observation
+dates and refresh conditions on knowledge records still apply.
+IDs survive renames. Use `unknown` for missing required history and preserve
+partial dates. Registry owns paths, ownership,
 lifecycle, summaries and replacement IDs. Body frontmatter owns content-specific
 sources, observation dates and applicability; do not duplicate registry fields.
-Generated marked indexes in group AGENTS derive from registry; never hand-edit
-a second summary or state list. The registry records current records only: a
+Optional indexes in AGENTS use registry markers. Generate only marked blocks. The registry records current records only: a
 superseded or retired record is deleted with its file, and Git keeps its body.
 `retention` and `retention_reason` no longer exist, and a registry that still
 carries either field, or a `status: superseded|retired` entry, fails the check.
@@ -89,7 +88,7 @@ its own `scope: template` entries as entries.
 The on-disk schema uses a canonical YAML subset: block mappings for template
 and writing, path-first flat entry records, and JSON flow values for nested
 collections. No YAML tags/anchors/aliases or folded scalars. Unsupported syntax
-fails explicitly. The parser and serializer are in `scripts/shared/content_registry.py`.
+fails explicitly. The parser and serializer are in `scripts/content_registry.py`.
 Keep `template`, `writing`, `optional`, `upgrade` and adoption decisions when
 migrating. The file records current state only: no legacy inventory, adopter
 snapshot or migration map. Declare the oldest source an upgrade still supports in
@@ -109,10 +108,10 @@ Read inbound links and replacement chains before distilling content. Keep unique
 reasons and historical evidence; transfer procedures to skills and current facts
 to knowledge, then route to them from AGENTS. Never delete by filename similarity.
 
-Run `bash .agents/scripts/shared/check-development.sh`; regenerate marked indexes
-with `--write-indexes`. Run `bash .agents/scripts/shared/check-shells.sh` to check
-all nested Shell files. Update callers, imports, test discovery, CI and
-adoption/upgrade references together. See `project-memory-governance` for the
+For development content, run `bash .agents/scripts/check-development.sh`.
+Use `--write-indexes` only when index content changes. For Shell changes run
+`bash .agents/scripts/check-shells.sh`. Update affected callers, imports,
+test discovery, CI and adoption/upgrade references together. See `project-memory-governance` for the
 workflow and the project's declared local check (the issue-workflow
 `<LOCAL_CHECK>` slot) for local acceptance.
 
