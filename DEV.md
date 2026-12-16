@@ -34,20 +34,20 @@ thinking level；已明确提供的选择不重复询问，缺少任何一项时
 验收与交付关系见该 skill。
 
 撰写 Issue、PR、Discussion、评论、commit 或 Release 时，从
-[写作入口](.agents/skills/shared/development-writing/SKILL.md#draft-a-record) 选择类型。
+[写作入口](.agents/skills/development-writing/SKILL.md#draft-a-record) 选择类型。
 [中文对照案例](DEVELOPMENT_WRITING_EXAMPLE.md) 展示实际改写。项目的写作语言和 Issue
 栏目顺序在 `.agents/content-registry.yaml` 的 `writing` 中维护。
 
-单人开发按[工程变更指导](.agents/skills/shared/engineering-change/SKILL.md)验证产品行为。
+单人开发按[工程变更指导](.agents/skills/engineering-change/SKILL.md)验证产品行为。
 能用已有检查说明结果时即可结束。以下流程仅用于相应操作。
 
-- 多人协作或存在跨任务依赖时，按[协调流程](.agents/skills/shared/issue-workflow/references/coordination.md)
+- 多人协作或存在跨任务依赖时，按[协调流程](.agents/skills/issue-workflow/references/coordination.md)
   区分实现与验收依赖、明确负责人。协调者在 dev 处理集成冲突。
-- 向其他会话交接时，按[通信约定](.agents/skills/shared/agent-communication/SKILL.md)
+- 向其他会话交接时，按[通信约定](.agents/skills/agent-communication/SKILL.md)
   核实接收对象、授权和回执。只有其他会话能改动验收输入时才需要
-  [协调写入](.agents/skills/shared/issue-workflow/references/acceptance.md)。
-- PR 说明用户可见的变化、验证结果和剩余风险。按[合并流程](.agents/skills/shared/issue-workflow/references/merge.md)
-  核对证据与批准。涉及模型调用时才按[成本约定](.agents/memory/shared/provider-cost-routing.md)
+  [协调写入](.agents/skills/issue-workflow/references/acceptance.md)。
+- PR 说明用户可见的变化、验证结果和剩余风险。按[合并流程](.agents/skills/issue-workflow/references/merge.md)
+  核对证据与批准。涉及模型调用时才按[成本约定](.agents/memory/provider-cost-routing.md)
   选择能够验证目标能力的模型。
 
 选择派出 Issue worktree 时，使用 Herdr 的原生 worktree 命令从声明目标
@@ -57,7 +57,7 @@ thinking level；已明确提供的选择不重复询问，缺少任何一项时
 生成包含 Issue 链接、分支、读取范围和验收要求的初始 prompt：
 
 ```bash
-bash .agents/scripts/shared/new-agent-prompt.sh --worktree "$worktree" 123 fix/issue-123-example
+bash .agents/scripts/new-agent-prompt.sh --worktree "$worktree" 123 fix/issue-123-example
 ```
 
 第三个可选参数指定已声明的 PR 目标，省略时为 `dev`；该参数不授予创建、提交或
@@ -139,14 +139,10 @@ git bisect reset
 
 | 维护需求 | 由谁设置、在哪里设置 | 怎样判断配置可用 |
 | --- | --- | --- |
-| 本地检查决定合并 | 维护者在项目开发指南记录本地命令。模板默认由 `<LOCAL_CHECK>` 决定合并，托管 CI 只标记 PR、不阻塞合并；在目标分支保护或 ruleset 中不要把依赖外部大包下载或易受镜像波动影响的 CI job 设为 `required_status_checks`（开启 `enforce_admins` 时镜像超时会直接锁死合并）。托管 CI 关闭或无法启动时，只选择实际可满足的条件。 | 本地命令通过，PR 可按约定合并；运行 `diagnose-environment.sh` 核对 `main` 与集成分支的 `required_status_checks` 提示（只读检查，远程不可读时降级为 `skip`，不修改远程配置）。 |
-| 服务端要求 CI 通过 | 有此要求的下游维护者在 Settings → Rules → Rulesets 为目标分支启用 required status checks，选择最近实际运行的检查。若必须强制重型检查，优先缓存重型依赖包并将依赖相同环境的检查合并到同一 job，同时更新本项目的合并门槛及 `issue-workflow` 的本地适配说明。 | 用一个 PR 核对失败会阻止合并、修复后放行。检查名、触发分支及路径过滤均应覆盖受保护 PR；本模板可选 CI 仍由本地检查验收。 |
+| 本地检查决定合并 | 在开发指南中记录本地命令。模板 Actions 只作参考，分支保护和 ruleset 不要将它设为必需检查。 | `bash .agents/scripts/diagnose-environment.sh` 只读提示已配置的必需状态检查。若 GitHub 拒绝实际操作，核对该分支的具体规则，交由有权限的维护者处理。 |
 | 特定目录需要审阅 | 维护者在默认或目标分支的 `.github/CODEOWNERS` 登记有写权限的负责人，在目标分支规则中要求 code owner review。 | 改动匹配路径的 PR 会请求正确负责人，规则页能看到所需审批。 |
 | 依赖和代码告警 | 维护者按仓库可用功能启用 Dependabot alerts、更新 PR、code scanning 或 secret scanning，指定处理告警的人。 | 在 Security 中核对覆盖范围和告警去向；版本更新使用仓库实际的包生态。 |
 | 私下报告安全问题 | 公开仓库的安全维护者启用 private vulnerability reporting，在安全说明写明私密入口及负责团队。 | 从 Security 页面能找到 Report a vulnerability，报告人可在私下沟通。 |
-
-项目采用 merge queue 时，还应让必需的 Actions 检查响应 `merge_group` 事件；
-仓库管理员负责核对套餐、仓库可见性和权限。当前项目采用哪些约束，写在本仓库的开发说明中。
 
 ## 知识、站点和分发
 
@@ -163,12 +159,12 @@ git bisect reset
 
 ## Worktree 生命周期
 
-每个 worktree 首次运行 `bash .agents/scripts/shared/setup-worktree.sh` 时，模板只准备
+每个 worktree 首次运行 `bash .agents/scripts/setup-worktree.sh` 时，模板只准备
 `.project/home`（当前仓库根路径）和 `.project/state/`（交接和任务文件）。
 现有普通文件 `worktree.env` 仍会刷新，新工作区直接从 Git 获取分支和提交。
 
 由写入方按需创建 `runs/`、`artifacts/` 或 `manifest/`。项目也可以用
-`.agents/scripts/project/setup-project.sh` 准备自己的路径。已配置的资产链接、
+`.agents/scripts/setup-project.sh` 准备自己的路径。已配置的资产链接、
 凭据检查和项目 hook 仍会执行。各 worktree 独立保存状态。
 
 合并 PR 后不要直接删除目录。回收顺序固定为“停进程 → 迁移状态和资产 → 确认
@@ -185,12 +181,12 @@ git bisect reset
    仓库里没有 stop 命令；有产品的项目在 `issue-workflow` 的 `<MONITOR_CMD>` /
    `<STOP_CMD>` 槽位登记自己的命令。
 2. 再查 monitor 看不到的部分：`.project/runs/` 记录的进程身份是否都已消失，
-   以及 `.agents/scripts/shared/inspect-state.sh` 列出的挂载这个 worktree 的容器（运行中
+   以及 `.agents/scripts/inspect-state.sh` 列出的挂载这个 worktree 的容器（运行中
    或已停止）。仍有运行、无法停止或无法确认时停下来报告，不继续回收。
 3. 确认没有运行后迁移。先运行：
 
    ```bash
-   bash .agents/scripts/shared/teardown-worktree.sh --migrate-to /path/to/canonical-project
+   bash .agents/scripts/teardown-worktree.sh --migrate-to /path/to/canonical-project
    ```
 
    该命令会检查 ignored state、复制已有的 `.project/state`、`runs`、`artifacts`、
@@ -201,7 +197,7 @@ git bisect reset
    复制仍使用系统的 `cp -a`；若它不复制 socket（如 macOS 的 BSD cp），迁移会
    拒绝不完整的副本，不会忽略缺失的节点或自动重建 socket。
    `setup-project.sh` 在 `.project/`
-   下创建的条目，在 `.agents/scripts/project/migrate-project.rules` 里逐行写明迁移方式
+   下创建的条目，在 `.agents/scripts/migrate-project.rules` 里逐行写明迁移方式
    （`NAME|ACTION|WHY`，ACTION 为 `copy`、`drop` 或 `login`），否则 teardown 会
    停下来要求决定。`NAME` 可以是 shell 通配符，一行管一类文件，例如
    `plan-*.md|copy|`；通配符不能含 `/`、不能是 `login`、不能匹配模板自己处理的
@@ -219,35 +215,32 @@ git bisect reset
 `llm-credentials` 在根目录建立受跟踪的 `credentials.yaml`，按名字登记项目需要的
 凭据：需要设备清单 `inventory.yaml` 的哪些行、工具用什么名字读取、给哪个沙箱或岗位、
 必需还是可选（本模板自身不调用 LLM，没有这个文件）。setup 运行
-`bash .agents/scripts/shared/probe-credentials.sh --check`，对缺行、空占位和未设置的
+`bash .agents/scripts/probe-credentials.sh --check`，对缺行、空占位和未设置的
 必需凭据报错；diagnose 运行只读探测，逐个报告 `credential <name>: ok | failed |
 not-probed`。任何输出都不包含凭据值；格式和检查见
-`.agents/knowledge/shared/credential-inventory.md`，规则见
-`.agents/memory/shared/llm-credentials.md`，操作步骤见
-`.agents/skills/shared/credential-setup/`。
+`.agents/memory/credential-inventory.md`，规则见
+`.agents/memory/llm-credentials.md`，操作步骤见
+`.agents/skills/credential-setup/`。
 
 大资产放在外部存储时，在仓库内的 `assets/` 登记稳定逻辑入口，并在
 `assets/MANIFEST.yaml` 登记：用途、来源、版本、checksum、可重建性和删除 worktree
 前的保留要求。维护者把目标映射写入被忽略的 `.project/assets.links`，setup 读取后在 `assets/<name>` 创建软链接；不要提交软链接或其绝对目标路径。
 
-## Memory 与 knowledge
+## 决策和事实
 
-`.agents/memory/` 记录长期决策，`.agents/knowledge/` 记录有来源和刷新条件的
-事实。两个目录的 `AGENTS.md` 只包含规则和简短索引；正文按主题拆成独立 Markdown
-文件，放入 `shared/` 或 `project/`，并使用对应的 `entry-template.md` front
-matter。新增或迁移条目时以 `content-registry.yaml` 为身份、归属、生命周期和摘要的唯一权威，
-索引变化时用 `check-development.sh --write-indexes` 重新生成。修改历史用 `git log -1 -- <路径>`
-查询，已有 `updated` 只代表历史记录。知识的观察日期和刷新条件仍按来源维护。
-六类目录、命名例外和 schema 2 格式见 `.agents/AGENTS.md`。registry 只记录当前状态：
-没有旧清单、采纳快照或迁移表，历史在 Git 与各 release tag 里。升级支持的最老来源写在
-`minimum_upgrade_source`；更老的仓库用 `template-adoption` 重新采用，而不是回放历史。
-模板自用 tests/harvest 位于 project/ 但保持 template 分类。
+`.agents/memory/` 按主题保存长期记录。决策和理由用 `kind: memory`，参考
+[决策模板](.agents/memory/entry-template.md)。有时效的事实用 `kind: knowledge`，
+参考[事实模板](.agents/memory/knowledge-template.md)，登记来源和刷新条件。
+
+`.agents/content-registry.yaml` 的 `scope` 决定复用范围。模板自测与采集工具用
+`template`，下游不复制。不需要空分类或分组索引。登记表只保存当前内容，历史查
+Git 和版本标签。升级支持范围见 `minimum_upgrade_source`。
 
 ## 分支模型与仓库可见性
 
 模板采用 `dev` 集成、`main` 发布。所有分支上的 `setup-worktree.sh` 都只准备本地环境。
 需要建立分支模型时，维护者先确认仓库可见性、目标分支和推送权限，再从预期起点执行
-`bash .agents/scripts/shared/init-branches.sh`。该命令会创建缺失的集成分支、推送到远端，
+`bash .agents/scripts/init-branches.sh`。该命令会创建缺失的集成分支、推送到远端，
 并用已登录的 `gh` 设置 GitHub 默认分支。初始化和诊断使用 `BRANCH_MODEL_REMOTE`
 和 `BRANCH_MODEL_BRANCH`（默认 `origin/dev`），目标是所选 remote 的唯一推送地址。
 
@@ -287,18 +280,18 @@ Git 忽略的缓存不参与布局检查；已跟踪或未忽略的内容仍会�
 命名例外机制声明原因，而不是放宽全部测试命名规则。
 
 ```bash
-bash .agents/scripts/shared/check-development.sh
-bash .agents/scripts/shared/check-shells.sh
-bash .agents/scripts/shared/diagnose-environment.sh
-bash .agents/scripts/shared/inspect-state.sh
+bash .agents/scripts/check-development.sh
+bash .agents/scripts/check-shells.sh
+bash .agents/scripts/diagnose-environment.sh
+bash .agents/scripts/inspect-state.sh
 ```
 
 先激活已安装检查依赖的项目环境，确保测试创建的仓库也能通过 PATH 找到同一套 Python。
-模板仓库自己的脚本测试是 `.agents/tests/project/test_template_*.py`（只属于模板，下游
+模板仓库自己的脚本测试是 `.agents/tests/test_template_*.py`（只属于模板，下游
 不复制）：
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests/project -p 'test_template_*.py'
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests -p 'test_template_*.py'
 ```
 
 直接运行 Python 入口（测试发现、单项脚本）时设 `PYTHONDONTWRITEBYTECODE=1`，
@@ -307,23 +300,23 @@ Python 前自行导出该变量。`__pycache__` 被 Git 忽略，留着不会被
 却会让 teardown 的 `ignored source-side state` 多出内容。
 
 升级命令的回归测试（`test_template_upgrade.py`、`test_template_upgrade_release.py`）
-默认测试本仓库的 `.agents/scripts/shared/`。把 `TEMPLATE_COMMAND_DIR` 设为另一份
+默认测试本仓库的 `.agents/scripts/`。把 `TEMPLATE_COMMAND_DIR` 设为另一份
 命令目录（含 `upgrade-template.sh` 与 `content_registry.py`）即测试那一份，例如
 派生模板同步后的副本；fixture 模板仍取自本仓库的 release tag：
 
 ```bash
-TEMPLATE_COMMAND_DIR=/path/to/derived/.agents/scripts/shared \
-  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests/project -p 'test_template_upgrade*.py'
+TEMPLATE_COMMAND_DIR=/path/to/derived/.agents/scripts \
+  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests -p 'test_template_upgrade*.py'
 ```
 
 合并和发布以本地检查为门禁：上述检查和初始化 `setup-worktree.sh` 是本仓库的
 `issue-workflow` `<LOCAL_CHECK>`。CI 的实际步骤见 `.github/workflows/template-check.yml`：
 它安装检查依赖、检查 shell 与 registry、运行 setup、diagnose 和模板测试并获取 tags；
-本地还运行 `inspect-state.sh`。有 PR 时，协调者按[合并流程](.agents/skills/shared/issue-workflow/references/merge.md)
+本地还运行 `inspect-state.sh`。有 PR 时，协调者按[合并流程](.agents/skills/issue-workflow/references/merge.md)
 核实最新提交上的完整本地结果。版本、输入、环境和命令都能核实的有效结果可以复用，
-其余补跑。集成后的检查和发布验收照常执行。本地检查全部通过并经维护者批准即可合并，CI 只在 PR 上标记，
-不等它，也不因它没运行（例如 Actions 因计费不能启动）而停下；CI 失败而本地通过
-时写进评论和报告，由维护者决定要不要查。
+其余补跑。集成后的检查和发布验收照常执行。本地验收通过并取得相应授权后即可继续。
+Actions 排队、失败、未运行或无法查询均无需等待或重试。已知失败若揭示真实缺陷，
+按项目验收标准处理。仅在调查托管任务时运行 `bash .agents/scripts/diagnose-environment.sh --hosted-ci`。
 
 `.github/workflows/template-check.yml` 只在指向 `dev`、`main` 的 PR 和推送到
 `dev`、`main` 时运行，同一 ref 的新运行取消旧运行，并有超时。它是可选内容：
@@ -347,8 +340,8 @@ TEMPLATE_COMMAND_DIR=/path/to/derived/.agents/scripts/shared \
 
 从模板创建的项目在自己的 registry 里记录它采用的 `template.repository` 与
 `template.version`，并保留自己的 `RELEASE_NOTES.md`，不复制模板的发布历史。
-升级到新的模板版本用 `.agents/skills/shared/template-upgrade/`：
-按[目标版本命令规程](.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)先预览，再用同一份命令按 registry 升级。
+升级到新的模板版本用 `.agents/skills/template-upgrade/`：
+按[目标版本命令规程](.agents/skills/template-upgrade/SKILL.md#run-the-target-release-command)先预览，再用同一份命令按 registry 升级。
 跨过的每个版本（逐个从它自己的 tag 读 `git show <tag>:RELEASE_NOTES.md`）的升级段
 都是 **Command only.** 且预览无冲突、无手工步骤（`Light path: yes`）时走轻量路径，否则以命令的计划为起点走完整流程。
 模板每个版本的 release notes 都写在该版本的 tag 里，含
@@ -356,8 +349,8 @@ TEMPLATE_COMMAND_DIR=/path/to/derived/.agents/scripts/shared \
 手动步骤（`release-doc-audit` 检查）；HEAD 的 `RELEASE_NOTES.md` 只保留当前版本的
 条目，旧条目不再累加。跨过的版本没有 release notes 或未命名上一个 tag 时，
 命令把它列为 manual 项而不是默认完成。发现模板本身的
-缺陷或缺失能力时用 `.agents/skills/shared/template-feedback/` 向上游开 Issue；
-模板维护者主动收集下游已沉淀的通用实践用 `.agents/skills/project/template-harvest/`
+缺陷或缺失能力时用 `.agents/skills/template-feedback/` 向上游开 Issue；
+模板维护者主动收集下游已沉淀的通用实践用 `.agents/skills/template-harvest/`
 （只属于模板仓库，下游不复制）。只有 URL 是项目专用的，其余规则通用。
 
 派生模板是从本模板建立、自己又作为模板供其他项目使用的仓库，例如论文模板
@@ -389,7 +382,7 @@ template:
 
 ## 发布
 
-发布正文从写作入口的 `release` 草稿开始。发布前按 [release-doc-audit](.agents/skills/shared/release-doc-audit/SKILL.md) 检查版本、升级步骤和页面渲染。
+发布正文从写作入口的 `release` 草稿开始。发布前按 [release-doc-audit](.agents/skills/release-doc-audit/SKILL.md) 检查版本、升级步骤和页面渲染。
 
 本仓库的[中文图文发布草稿](RELEASE_EXAMPLE.md) 展示 v0.1.20 到 PR #114 的实际
 变化，图源和静态图在 `.github/release-examples/`；它们属于模板专属 human 示例，
@@ -398,7 +391,7 @@ template:
 
 发布前检查：工作树干净、文档与行为一致、资产 manifest 可解析、环境入口可用、
 适用的回归和真实运行证据已记录。运行
-`.agents/skills/shared/release-doc-audit/`，处理或记录每个文档审计发现。
+`.agents/skills/release-doc-audit/`，处理或记录每个文档审计发现。
 
 发布顺序固定为 **dev → main → tag → Release**，不可颠倒：
 
@@ -417,7 +410,7 @@ template:
 候选验证分别说明，保留 `### Upgrading ...` 和 **Command only.** / 编号手动步骤
 的机器读取协议；草稿不改历史 release、版本号或 registry 的模板版本。
 
-模板仓库发布前按 `.agents/skills/project/template-harvest/` 检查本版相关的下游反馈和
+模板仓库发布前按 `.agents/skills/template-harvest/` 检查本版相关的下游反馈和
 兼容性风险，并记录范围、结果与未知；完整经验采集按需独立运行和记录。
 该 skill 只属于模板仓库，下游项目不复制，也不在自己的发布清单中引用。
 
@@ -439,5 +432,5 @@ Python 函数、临时 provider SDK 或第二套脚本绕过产品入口。
   checkout pull 或 merge 前先用 monitor 入口确认没有活动运行；
 - 将实现完成、运行验收和最终产物验收分开报告。
 
-通用原则和最小操作清单见 `.agents/skills/shared/cli-first-operations/` 与
-`.agents/skills/shared/long-running-supervision/`。
+通用原则和最小操作清单见 `.agents/skills/cli-first-operations/` 与
+`.agents/skills/long-running-supervision/`。

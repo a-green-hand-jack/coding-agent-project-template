@@ -35,7 +35,6 @@ policy: {
       "execution",
       "tests",
       "memory",
-      "knowledge",
       "skills",
       "scripts"
     ],
@@ -44,14 +43,6 @@ policy: {
       "CLAUDE.md",
       "content-registry.yaml"
     ],
-    "category_files": {
-      "memory": [
-        "entry-template.md"
-      ],
-      "knowledge": [
-        "entry-template.md"
-      ]
-    },
     "naming_exceptions": [
       {
         "pattern": "AGENTS.md",
@@ -147,7 +138,7 @@ entries:
     kind: governance
     scope: shared_with_adaptation
     owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
+    summary: "Development rules and content ownership."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/AGENTS.md"}
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
@@ -175,91 +166,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/execution/AGENTS.md
-    id: content-24910ef3bedb28a1
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/execution/CLAUDE.md
-    id: content-53472cb04583f515
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/execution/project/AGENTS.md
-    id: content-5045f0477cd946ef
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/execution/project/CLAUDE.md
-    id: content-1643f204621865e4
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/execution/shared/AGENTS.md
-    id: content-96674ac05e31effe
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/execution/shared/CLAUDE.md
-    id: content-c0bd901acb0cf6a5
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/AGENTS.md
-    id: content-8e8fdfc19c9283d5
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/CLAUDE.md
-    id: content-5561e8cd8f553208
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Keep the directory rules and indexes; destination facts belong under shared/ or project/."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/entry-template.md
+  - path: .agents/memory/knowledge-template.md
     id: content-3d9c872b253cd91c
     kind: document
     scope: shared
@@ -269,49 +176,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/ENTRY_TEMPLATE.md"}
     supersedes: []
     superseded_by: []
-  - path: .agents/knowledge/project/AGENTS.md
-    id: content-0d09ea3c3a7041f8
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/project/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/project/CLAUDE.md
-    id: content-e0da7d6791c8f06d
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Machine, provider, version and benchmark facts owned by the destination."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/shared/AGENTS.md
-    id: content-c31d794f9b950b82
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/shared/CLAUDE.md
-    id: content-9c6e9b5078565ed0
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Reusable sourced facts with a refresh condition; adapt sources before reuse."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/knowledge/shared/agent-session-messaging.md
+  - path: .agents/memory/agent-session-messaging.md
     id: content-3c6b2ba5b29bd904
     kind: knowledge
     scope: shared
@@ -323,7 +188,7 @@ entries:
     supersedes: []
     superseded_by: []
     refresh_after: "when the client, naming or messaging capability, or delivery behavior changes; recheck before relying on a different installation"
-  - path: .agents/knowledge/shared/credential-inventory.md
+  - path: .agents/memory/credential-inventory.md
     id: content-c0a6b34cd39e9b3f
     kind: knowledge
     scope: shared
@@ -336,7 +201,7 @@ entries:
     supersedes: []
     superseded_by: []
     refresh_after: "when probe-credentials.sh, setup-worktree.sh or diagnose-environment.sh change what they read, check or print, or when the inventory or credentials.yaml fields change"
-  - path: .agents/knowledge/shared/gpt5-strict-backend-requests.md
+  - path: .agents/memory/gpt5-strict-backend-requests.md
     id: content-e6a4f7892d8cc41f
     kind: knowledge
     scope: shared
@@ -349,27 +214,6 @@ entries:
     supersedes: []
     superseded_by: []
     refresh_after: "when a provider changes its request validation, or when a named client changes its default parameters or its routing of GPT-5.x models; otherwise recheck before the next batch against a backend not checked in the last 90 days"
-  - path: .agents/memory/AGENTS.md
-    id: content-705fb762bfd65ec0
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/memory/CLAUDE.md
-    id: content-d65810b87b2c3f79
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Keep the directory rules and indexes; destination records belong under shared/ or project/."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
   - path: .agents/memory/entry-template.md
     id: content-10ffa73a53297cac
     kind: document
@@ -380,28 +224,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/ENTRY_TEMPLATE.md"}
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/project/AGENTS.md
-    id: content-7e76f8a38b1ebcc2
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/project/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/memory/project/CLAUDE.md
-    id: content-9e7f6f4a681b9082
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Decisions owned by the destination repository; never copy wholesale."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/memory/project/harvest-decisions.md
+  - path: .agents/memory/harvest-decisions.md
     id: content-bd0b8663e50f26d6
     kind: memory
     scope: template
@@ -412,7 +235,7 @@ entries:
     updated: 2026-11-04
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/project/template-dispatch-decisions.md
+  - path: .agents/memory/template-dispatch-decisions.md
     id: content-5e1742dff7120958
     kind: memory
     scope: template
@@ -424,28 +247,7 @@ entries:
     supersedes: []
     superseded_by: []
     legacy_lifecycle: {"supersedes": "previous Pi-based template maintenance dispatch decision", "superseded_by": null}
-  - path: .agents/memory/shared/AGENTS.md
-    id: content-3c4500c018b7c54a
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/memory/shared/CLAUDE.md
-    id: content-286ab50e5b36c469
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Reusable durable decisions; adapt paths and commands before reuse."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/memory/shared/docker-objects-prefixed-and-removed.md
+  - path: .agents/memory/docker-objects-prefixed-and-removed.md
     id: content-0568eb778cf3168c
     kind: memory
     scope: shared_with_adaptation
@@ -458,7 +260,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/host-files-owned-by-running-user.md
+  - path: .agents/memory/host-files-owned-by-running-user.md
     id: content-b7107b9f21d07c44
     kind: memory
     scope: shared
@@ -469,7 +271,7 @@ entries:
     updated: 2026-10-23
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/issue-close-out.md
+  - path: .agents/memory/issue-close-out.md
     id: content-048c7aeb343f87c3
     kind: memory
     scope: shared
@@ -480,7 +282,7 @@ entries:
     updated: 2026-11-04
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/issue-dispatch-by-difficulty.md
+  - path: .agents/memory/issue-dispatch-by-difficulty.md
     id: content-22cf99dd1d9d159b
     kind: memory
     scope: shared
@@ -491,7 +293,7 @@ entries:
     updated: 2026-11-04
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/issue-in-herdr-worktree.md
+  - path: .agents/memory/issue-in-herdr-worktree.md
     id: content-83a91539fa620c90
     kind: memory
     scope: shared
@@ -502,7 +304,7 @@ entries:
     updated: 2026-11-04
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/llm-credentials.md
+  - path: .agents/memory/llm-credentials.md
     id: content-161acba7b3d1e475
     kind: memory
     scope: shared_with_adaptation
@@ -515,7 +317,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/look-at-the-artifact-before-concluding.md
+  - path: .agents/memory/look-at-the-artifact-before-concluding.md
     id: content-c36c74b2195708af
     kind: memory
     scope: shared
@@ -526,7 +328,7 @@ entries:
     updated: 2026-10-23
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/product-state-root.md
+  - path: .agents/memory/product-state-root.md
     id: content-c3d2513ef2533407
     kind: memory
     scope: shared_with_adaptation
@@ -538,7 +340,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/project-positioning-before-layout.md
+  - path: .agents/memory/project-positioning-before-layout.md
     id: content-25eaa4edd933994d
     kind: memory
     scope: shared
@@ -549,7 +351,7 @@ entries:
     updated: 2026-10-28
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/provider-cost-routing.md
+  - path: .agents/memory/provider-cost-routing.md
     id: content-dd49dc95a972973e
     kind: memory
     scope: shared
@@ -560,7 +362,7 @@ entries:
     updated: 2026-12-11
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/resolve-real-paths-before-moving.md
+  - path: .agents/memory/resolve-real-paths-before-moving.md
     id: content-b3d2dd54ffff0943
     kind: memory
     scope: shared
@@ -571,7 +373,7 @@ entries:
     updated: 2026-11-13
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/run-settings-from-config.md
+  - path: .agents/memory/run-settings-from-config.md
     id: content-9e7129a56f6f7870
     kind: memory
     scope: shared_with_adaptation
@@ -583,7 +385,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/screen-with-scriptable-fakes.md
+  - path: .agents/memory/screen-with-scriptable-fakes.md
     id: content-0907734c307b55b0
     kind: memory
     scope: shared
@@ -594,7 +396,7 @@ entries:
     updated: 2026-12-04
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/serve-the-coding-agent.md
+  - path: .agents/memory/serve-the-coding-agent.md
     id: content-690538d3c544bb4a
     kind: memory
     scope: shared_with_adaptation
@@ -607,7 +409,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/speed-and-parallelism-by-measurement.md
+  - path: .agents/memory/speed-and-parallelism-by-measurement.md
     id: content-773ed08a0eb2fb12
     kind: memory
     scope: shared
@@ -618,7 +420,7 @@ entries:
     updated: 2026-10-28
     supersedes: []
     superseded_by: []
-  - path: .agents/memory/shared/third-party-llm-compat-patches.md
+  - path: .agents/memory/third-party-llm-compat-patches.md
     id: content-79ebaaada9637458
     kind: memory
     scope: shared_with_adaptation
@@ -631,70 +433,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/AGENTS.md
-    id: content-a963c3d2a5d66a0b
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/CLAUDE.md
-    id: content-10e548feb4c9513d
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/project/AGENTS.md
-    id: content-07aabb300c23364b
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/project/CLAUDE.md
-    id: content-72a1869fe1011439
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/shared/AGENTS.md
-    id: content-817065ac6ea7fcf5
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/shared/CLAUDE.md
-    id: content-1a43739747b41f10
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/scripts/shared/diagnose-environment.sh
+  - path: .agents/scripts/diagnose-environment.sh
     id: content-cef7492019fcba20
     kind: code
     scope: shared_with_adaptation
@@ -706,7 +445,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/init-branches.sh
+  - path: .agents/scripts/init-branches.sh
     id: content-202001f07d70fb0c
     kind: code
     scope: shared_with_adaptation
@@ -717,7 +456,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/inspect-state.sh
+  - path: .agents/scripts/inspect-state.sh
     id: content-647609d28ac84678
     kind: code
     scope: shared_with_adaptation
@@ -729,7 +468,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/migrate-assets.sh
+  - path: .agents/scripts/migrate-assets.sh
     id: content-8c6e71bffe2186c4
     kind: code
     scope: shared_with_adaptation
@@ -740,7 +479,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/new-agent-prompt.sh
+  - path: .agents/scripts/new-agent-prompt.sh
     id: content-2edf60682094bafb
     kind: code
     scope: shared_with_adaptation
@@ -752,7 +491,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/probe-credentials.sh
+  - path: .agents/scripts/probe-credentials.sh
     id: content-3182af54c7c22de0
     kind: code
     scope: shared_with_adaptation
@@ -764,7 +503,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/setup-worktree.sh
+  - path: .agents/scripts/setup-worktree.sh
     id: content-0fa33febf092cb2d
     kind: code
     scope: shared_with_adaptation
@@ -775,7 +514,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/teardown-worktree.sh
+  - path: .agents/scripts/teardown-worktree.sh
     id: content-84358c997dbe4423
     kind: code
     scope: shared_with_adaptation
@@ -786,7 +525,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/upgrade-template.sh
+  - path: .agents/scripts/upgrade-template.sh
     id: content-f652418f5c47859c
     kind: code
     scope: shared_with_adaptation
@@ -798,49 +537,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/AGENTS.md
-    id: content-5bb2e9fdb392c4ec
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/CLAUDE.md
-    id: content-da28249cd161cac0
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "The directory is reusable as a layout; its non-shared contents are local."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/project/AGENTS.md
-    id: content-97f866c988235880
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/project/CLAUDE.md
-    id: content-51ebdfc59cd8e817
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "The directory is reusable as a layout; its non-shared contents are local."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/project/template-harvest/
+  - path: .agents/skills/template-harvest/
     id: content-b9c35aae7cec1956
     kind: skill
     scope: template
@@ -850,29 +547,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/template-harvest/SKILL.md"}
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/AGENTS.md
-    id: content-f5eee484f7dcc916
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/AGENTS.md"}
-    updated: 2026-12-11
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/shared/CLAUDE.md
-    id: content-637f1f731c01c866
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "The directory is reusable as a layout; its non-shared contents are local."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/skills/shared/agent-communication/
+  - path: .agents/skills/agent-communication/
     id: content-bf15ec5a4be70808
     kind: skill
     scope: shared
@@ -883,7 +558,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/asset-lifecycle/
+  - path: .agents/skills/asset-lifecycle/
     id: content-caba82d80e7ee32b
     kind: skill
     scope: shared_with_adaptation
@@ -895,7 +570,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/cli-first-operations/
+  - path: .agents/skills/cli-first-operations/
     id: content-326b21d41f050142
     kind: skill
     scope: shared
@@ -905,7 +580,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/cli-first-operations/SKILL.md"}
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/credential-setup/
+  - path: .agents/skills/credential-setup/
     id: content-dfe38b85b9fea043
     kind: skill
     scope: shared
@@ -916,7 +591,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/development-writing/
+  - path: .agents/skills/development-writing/
     id: content-cb61277464accae6
     kind: skill
     scope: shared_with_adaptation
@@ -928,7 +603,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/engineering-change/
+  - path: .agents/skills/engineering-change/
     id: content-engineering-change
     kind: skill
     scope: shared
@@ -939,7 +614,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/issue-workflow/
+  - path: .agents/skills/issue-workflow/
     id: content-8759e65e941a5603
     kind: skill
     scope: shared_with_adaptation
@@ -951,7 +626,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/long-running-supervision/
+  - path: .agents/skills/long-running-supervision/
     id: content-b65d810ef45b69ba
     kind: skill
     scope: shared_with_adaptation
@@ -964,7 +639,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/project-memory-governance/
+  - path: .agents/skills/project-memory-governance/
     id: content-c176f7ea4cb32f1c
     kind: skill
     scope: shared
@@ -975,7 +650,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/public-showcase-audit/
+  - path: .agents/skills/public-showcase-audit/
     id: content-94e2c7a1b8f04d3e
     kind: skill
     scope: shared_with_adaptation
@@ -988,7 +663,7 @@ entries:
     optional: true
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/release-doc-audit/
+  - path: .agents/skills/release-doc-audit/
     id: content-6363413457a5cced
     kind: skill
     scope: shared_with_adaptation
@@ -1000,7 +675,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/template-adoption/
+  - path: .agents/skills/template-adoption/
     id: content-3e63493b57c21289
     kind: skill
     scope: shared_with_adaptation
@@ -1012,7 +687,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/template-feedback/
+  - path: .agents/skills/template-feedback/
     id: content-744a745970e1faa8
     kind: skill
     scope: shared_with_adaptation
@@ -1023,7 +698,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/template-upgrade/
+  - path: .agents/skills/template-upgrade/
     id: content-d97db20941f62858
     kind: skill
     scope: shared_with_adaptation
@@ -1034,7 +709,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/worktree-lifecycle/
+  - path: .agents/skills/worktree-lifecycle/
     id: content-615bfa9d572d0312
     kind: skill
     scope: shared_with_adaptation
@@ -1045,49 +720,7 @@ entries:
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/AGENTS.md
-    id: content-d10f15c431a9af1c
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/AGENTS.md"}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/CLAUDE.md
-    id: content-6cdf58164c697347
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/project/AGENTS.md
-    id: content-d6416ff1e3c7372c
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/project/CLAUDE.md
-    id: content-903f2f6ae40cb691
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/project/test_template_agent_communication.py
+  - path: .agents/tests/test_template_agent_communication.py
     id: content-9cf8cf7022c1fe93
     kind: code
     scope: template
@@ -1098,7 +731,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_codex_context.py
+  - path: .agents/tests/test_template_codex_context.py
     id: content-d1d7855321571c56
     kind: code
     scope: template
@@ -1109,7 +742,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_credentials.py
+  - path: .agents/tests/test_template_credentials.py
     id: content-7776f6afbe1b9ac6
     kind: code
     scope: template
@@ -1120,7 +753,7 @@ entries:
     updated: 2026-12-11
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_diagnose.py
+  - path: .agents/tests/test_template_diagnose.py
     id: content-40ef232b9bbe5038
     kind: code
     scope: template
@@ -1131,7 +764,7 @@ entries:
     updated: 2026-12-11
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_dispatch.py
+  - path: .agents/tests/test_template_dispatch.py
     id: content-b563e4d394fb72a5
     kind: code
     scope: template
@@ -1142,7 +775,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_governance.py
+  - path: .agents/tests/test_template_governance.py
     id: content-56fb5a6c5987010a
     kind: code
     scope: template
@@ -1153,7 +786,7 @@ entries:
     updated: 2026-12-16
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_migrate.py
+  - path: .agents/tests/test_template_migrate.py
     id: content-f8282f489f4886e5
     kind: code
     scope: template
@@ -1164,7 +797,7 @@ entries:
     updated: 2026-12-11
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_upgrade.py
+  - path: .agents/tests/test_template_upgrade.py
     id: content-0de7c4c04cbf7011
     kind: code
     scope: template
@@ -1174,7 +807,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_upgrade.py"}
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_upgrade_release.py
+  - path: .agents/tests/test_template_upgrade_release.py
     id: content-c6aa1dc381db7682
     kind: code
     scope: template
@@ -1183,27 +816,6 @@ entries:
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_upgrade_release.py"}
     updated: 2026-12-11
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/shared/AGENTS.md
-    id: content-4a7bfbeb8c35c5b7
-    kind: governance
-    scope: shared_with_adaptation
-    owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
-    status: active
-    source: {"issue": 133}
-    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
-    supersedes: []
-    superseded_by: []
-  - path: .agents/tests/shared/CLAUDE.md
-    id: content-f15f473da22126ca
-    kind: symlink-index
-    scope: shared
-    owner: template-maintainers
-    summary: "Repository-owned content; preserve during template upgrades."
-    status: active
-    source: {"issue": 133}
     supersedes: []
     superseded_by: []
   - path: .dockerignore
@@ -1229,7 +841,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".env.example"}
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/writing.py
+  - path: .agents/scripts/writing.py
     id: writing-cli
     kind: code
     scope: shared
@@ -1240,7 +852,7 @@ entries:
     updated: 2026-11-29
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_writing.py
+  - path: .agents/tests/test_template_writing.py
     id: writing-tests
     kind: code
     scope: template
@@ -1290,7 +902,7 @@ entries:
     upgrade: review
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/development-writing/templates/comment.md
+  - path: .agents/skills/development-writing/templates/comment.md
     id: writing-comment
     kind: document
     scope: shared_with_adaptation
@@ -1304,7 +916,7 @@ entries:
     adaptation: "Review this editable authoring template in the destination language."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/development-writing/templates/commit.txt
+  - path: .agents/skills/development-writing/templates/commit.txt
     id: writing-commit
     kind: document
     scope: shared_with_adaptation
@@ -1318,7 +930,7 @@ entries:
     adaptation: "Review this editable authoring template in the destination language."
     supersedes: []
     superseded_by: []
-  - path: .agents/skills/shared/release-doc-audit/templates/release.md
+  - path: .agents/skills/release-doc-audit/templates/release.md
     id: writing-release
     kind: document
     scope: shared_with_adaptation
@@ -1449,7 +1061,7 @@ entries:
     kind: governance
     scope: shared_with_adaptation
     owner: template-maintainers
-    summary: "Directory boundary and registry-generated navigation."
+    summary: "Development rules and content ownership."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "AGENTS.md"}
     updated: 2026-12-16
@@ -1607,7 +1219,7 @@ entries:
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "src/.gitkeep"}
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/content_registry.py
+  - path: .agents/scripts/content_registry.py
     id: content-39c013db44f2683d
     kind: code
     scope: shared
@@ -1618,7 +1230,7 @@ entries:
     updated: 2026-11-14
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/check-development.sh
+  - path: .agents/scripts/check-development.sh
     id: content-cfcf34ec8a5477ae
     kind: code
     scope: shared
@@ -1629,7 +1241,7 @@ entries:
     updated: 2026-12-04
     supersedes: []
     superseded_by: []
-  - path: .agents/scripts/shared/check-shells.sh
+  - path: .agents/scripts/check-shells.sh
     id: content-7a6da73bf405c9e9
     kind: code
     scope: shared
@@ -1640,7 +1252,7 @@ entries:
     updated: 2026-10-28
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_development.py
+  - path: .agents/tests/test_template_development.py
     id: content-52fd7d28e9e85c13
     kind: code
     scope: template
@@ -1651,7 +1263,7 @@ entries:
     updated: 2026-12-11
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_support.py
+  - path: .agents/tests/test_template_support.py
     id: content-1bc959178d8cff80
     kind: code
     scope: template
@@ -1662,7 +1274,7 @@ entries:
     updated: 2026-11-24
     supersedes: []
     superseded_by: []
-  - path: .agents/tests/project/test_template_fresh_copy.py
+  - path: .agents/tests/test_template_fresh_copy.py
     id: content-e9c06578f7b92ae9
     kind: code
     scope: template

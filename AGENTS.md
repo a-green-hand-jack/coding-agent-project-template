@@ -55,13 +55,17 @@
 
 ## 上下文与状态
 
-每个 worktree 首次使用时运行一次 `bash .agents/scripts/shared/setup-worktree.sh`。所有本地状态进入
+每个 worktree 首次使用时运行一次 `bash .agents/scripts/setup-worktree.sh`。所有本地状态进入
 该 worktree 的 `.project/`。外部大资产必须有仓库内 `assets/` 软链接和 manifest；
 凭据只通过路径或运行时环境注入，绝不写入 Git、日志或 manifest；采用模板后由
 `llm-credentials` 建立的根目录 `credentials.yaml` 按名字登记项目需要的凭据（本模板
 自身不调用 LLM，没有这个文件）。
 
-## 证据
+## 验收与交付
+
+按项目要求完成本地验收。GitHub Actions 只提供参考，排队、失败、未运行或无法
+查询都无需等待，不能挡住已授权的提交、推送、PR、合并或发布。若服务端确实拒绝
+操作，报告具体限制并继续独立工作。不得绕过保护规则或自行修改远端设置。
 
 按任务报告实际执行的检查和结果。区分测试、构建、真实运行和发布。测试通过不等于产品完成，agent 的最终消息
 也不等于交付证据。发现与任务相关的缺陷时，先保留失败证据，再在当前工作单元

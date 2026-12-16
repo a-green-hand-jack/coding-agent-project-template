@@ -30,7 +30,7 @@
 如需设置集成分支，按[起步步骤](RELEASE_NOTES.md#starting-from-this-template)单独初始化。准备公开前，检查凭据、私有数据、日志、本机路径以及 Issue/PR 内容。
 
 下游项目发现模板的跨项目缺陷或改进点时，按照
-`.agents/skills/shared/template-feedback/` 的说明向模板仓库提交 Issue，附上
+`.agents/skills/template-feedback/` 的说明向模板仓库提交 Issue，附上
 模板版本、复现步骤、影响范围和建议的通用修复。
 
 ## 改造已有项目

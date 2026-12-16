@@ -20,8 +20,8 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 如果当前仓库没有 Discussions 标签，请使用它自己的 Issues 或维护者公布的反馈渠道。
 [查看例子与反馈入口](USER.md#选择反馈入口) · [讨论上游模板本身](https://github.com/a-green-hand-jack/coding-agent-project-template/discussions)
 
-写 Issue、PR、Discussion、评论、commit 或 Release 时，从[写作入口](.agents/skills/shared/development-writing/SKILL.md#draft-a-record)选择类型。已激活项目 Python 环境时，运行
-`python3 .agents/scripts/shared/writing.py draft pr` 即可取得本仓库的 PR 草稿。
+写 Issue、PR、Discussion、评论、commit 或 Release 时，从[写作入口](.agents/skills/development-writing/SKILL.md#draft-a-record)选择类型。已激活项目 Python 环境时，运行
+`python3 .agents/scripts/writing.py draft pr` 即可取得本仓库的 PR 草稿。
 
 外部贡献者可以[从自己的 fork 提交修改](DEV.md#从外部-fork-提交修改)。维护者可以查看[版本管理示例](DEV.md#维护一个版本)和[仓库设置](DEV.md#github-仓库设置)。
 
@@ -30,7 +30,7 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 本模板的本地初始化需要 Bash 和 Git。每个 worktree 运行一次，之后按产品的开发说明工作。
 
 ```bash
-bash .agents/scripts/shared/setup-worktree.sh
+bash .agents/scripts/setup-worktree.sh
 ```
 
 维护模板时使用下方验证命令。新仓库如需创建并推送集成分支、设置 GitHub 默认分支，
@@ -60,9 +60,9 @@ Git 忽略的 `.project/`。基础初始化只建 `home` 标记和 `state/` 目�
 验证命令如下，原样副本仍包含并运行模板自测，依赖模板发布历史的用例可跳过。完成采用、移除模板专属测试后，改跑本项目测试：
 
 ```bash
-bash .agents/scripts/shared/check-development.sh   # registry、链接、skill 前置段和索引
-bash .agents/scripts/shared/check-shells.sh        # .agents/ 下 Shell 语法
-PATH="$PWD/.project/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests/project -p 'test_template_*.py'
+bash .agents/scripts/check-development.sh   # registry、链接、skill 前置段和索引
+bash .agents/scripts/check-shells.sh        # .agents/ 下 Shell 语法
+PATH="$PWD/.project/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests -p 'test_template_*.py'
 ```
 
 检查器以隔离模式运行 Python，依赖装进 `.project/venv` 或 `.venv`，或用 `AGENTS_PYTHON` 指向已装
@@ -79,7 +79,7 @@ PyYAML、markdown-it-py 的解释器；细节见 `DEV.md` 的“验证策略”�
 | `.dockerignore` | 产品面 | 容器构建上下文边界，排除开发面 |
 | `assets/` | 产品输入 | 大资产的稳定逻辑入口和 manifest；本机软链接在 `assets/<name>` |
 | `.project/` | worktree 本地状态 | 运行记录、日志、receipt、临时产物；被 Git 忽略 |
-| `.agents/` | coding agent 开发面 | execution、tests、memory、knowledge、skills、scripts，各分 shared/project |
+| `.agents/` | coding agent 开发面 | memory、skills、scripts 和按需建立的 tests，按登记表区分归属 |
 | `AGENTS.md` | coding agent 入口 | 三个平面、规则链和上下文约定；各级目录的 `AGENTS.md` 补充本级规则 |
 | `CLAUDE.md` | coding agent 入口 | 指向 `AGENTS.md` 的 Claude Code 软链接 |
 | `README.md` | human 面 | 产品定位、快速开始、目录和边界 |
@@ -102,16 +102,17 @@ PyYAML、markdown-it-py 的解释器；细节见 `DEV.md` 的“验证策略”�
 凭据不进入仓库。采用模板后由 `llm-credentials` 建立根目录的 `credentials.yaml`，项目
 需要哪些凭据只按名字登记在那里；值只通过 `.project/credentials/` 中指向设备共享文件
 的链接或运行时环境注入，探测时只打印状态行。本模板自身不调用 LLM，所以没有这个文件。
-格式见 `.agents/knowledge/shared/credential-inventory.md`，步骤见 `credential-setup` 技能。
+格式见 `.agents/memory/credential-inventory.md`，步骤见 `credential-setup` 技能。
 
 非代码产品树（例如论文的 `paper/`）同样自包含：不依赖 `.agents/`，构建输出和中间文件
 进入 `.project/`，不写回产品树或仓库根目录。
 
 `.agents/content-registry.yaml` 登记哪些内容可以跨项目复用、哪些内容必须在新项目中重新
-建立，以及每项复用需要怎样适配；六类目录和 schema 见 `.agents/AGENTS.md`，分组索引由
-registry 生成。
+建立，以及每项复用需要怎样适配；目录与字段见 `.agents/AGENTS.md`。不用为空目录创建规则或索引。
 
 ## 分支模型与可见性
+
+GitHub Actions 只供参考，验收使用项目约定的本地检查。无需等待托管任务。
 
 模板采用 `dev` 集成、`main` 发布的双分支模型：工作分支从 `dev` 开始，发布才合并到
 `main`；需要联合验收的父任务可以按 `DEV.md` 声明集成分支，最终仍交付到 `dev`。
