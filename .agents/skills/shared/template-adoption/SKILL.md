@@ -107,6 +107,10 @@ example assets or project-specific memory and knowledge.
 5. On an Issue branch, add or adapt the three planes, `CLAUDE.md -> AGENTS.md`,
    uniform `.agents/**/AGENTS.md` guidance, content registry, worktree setup,
    visible `.project/` state, asset manifest and GitHub templates as applicable.
+   Keep the root guide focused on the normal edit, verification and stopping
+   point. Link to special procedures by trigger. Keep package references with
+   their skill and local settings in SKILL.md. Do not turn the reference list
+   into required reading or require a record of each product change.
    Merge the template's `.gitignore` entries into the existing `.gitignore`
    rather than replacing it: `.project/`; `assets/*` with the exceptions
    `!assets/README.md`, `!assets/MANIFEST.yaml` and `!assets/.gitkeep`; and

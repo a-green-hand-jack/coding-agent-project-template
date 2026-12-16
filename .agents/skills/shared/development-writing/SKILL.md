@@ -148,7 +148,7 @@ story, a benchmark evaluation blueprint or a multi-month architecture roadmap—
 ## Language and adaptation
 
 Use the project's `writing.language` and `writing.issue_sections` through
-[issue-workflow](../issue-workflow/SKILL.md#writing-conventions). Commit messages
+[issue-workflow](../issue-workflow/references/writing.md#writing-conventions). Commit messages
 also use that working language by default. A project that needs a different
 commit language or title convention declares it in this skill's trailing
 adaptation section; without a language declaration keep the existing language.

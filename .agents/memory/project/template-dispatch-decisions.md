@@ -23,7 +23,7 @@ sources and report unknown availability rather than guessing.
 ## Apply
 
 Follow `issue-workflow` for the confirmation, identity and
-[caller isolation](../../skills/shared/issue-workflow/SKILL.md#codex-caller-identity-and-isolation)
+[caller isolation](../../skills/shared/issue-workflow/references/dispatch.md#codex-caller-identity-and-isolation)
 checks. For Codex, verify CLI support for `--no-daemon` and record the actual startup mode;
 unsupported isolation is a capability gap, not permission to silently omit it.
 When Codex is confirmed, pass the confirmed model and settings explicitly using

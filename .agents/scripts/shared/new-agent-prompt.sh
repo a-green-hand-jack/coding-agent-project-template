@@ -64,7 +64,6 @@ writing=
 [[ ! -f "$registry" ]] || writing=$(sed -n '/^writing:/,/^[^[:space:]]/p' "$registry")
 language=$(sed -n 's/^  language: *//p' <<<"$writing" | head -n 1)
 sections=$(sed -n 's/^  issue_sections: *//p' <<<"$writing" | head -n 1)
-# The working rules mirror "Issue session rules" in the issue-workflow skill.
 cat <<PROMPT
 Work on Issue #$number: $title
 
@@ -75,8 +74,10 @@ PR target: $target_base (a parent integration target must be declared in the Iss
 $start
   bash .agents/scripts/shared/setup-worktree.sh
 $boundary
-Read AGENTS.md, .agents/AGENTS.md, the Issue, and the directly relevant
-.agents memory/knowledge/skills before editing. Read
+Read the Issue and the AGENTS.md chain for the paths you will change.
+Consult only relevant records and procedures. Use the project settings in
+.agents/skills/shared/issue-workflow/SKILL.md and follow its Issue session
+rules in references/dispatch.md. Read
 .agents/skills/shared/agent-communication/SKILL.md before sending or
 receiving a handoff. Keep product, development and human documentation planes
 separate, and preserve unrelated changes.

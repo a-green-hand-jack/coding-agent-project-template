@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[3]
-SKILL = (REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md").read_text(encoding="utf-8")
+SKILL = (REPOSITORY / ".agents/skills/shared/issue-workflow/references/dispatch.md").read_text(encoding="utf-8")
 TIERS = ("mechanical", "routine", "hard", "hardest")
 
 FIXTURES = (

@@ -1,7 +1,7 @@
 # Acceptance and message cadence scenarios
 
 These are provider-free review cases for
-[write responsibility](../../issue-workflow/SKILL.md#acceptance-write-responsibility)
+[write responsibility](../../issue-workflow/references/acceptance.md#acceptance-write-responsibility)
 and [message cadence](../SKILL.md#message-cadence). Walk each case against the
 rules and record the outcome locally. They do not implement a lock, execute
 Herdr, prove a live exchange or justify injecting conflicts into a real run.

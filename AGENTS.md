@@ -1,10 +1,14 @@
 # Coding Agent 工作规则
 
-## 先读什么
+## 日常开发
 
-开始工作前，先读本文件、`.agents/AGENTS.md`、相关 Issue，以及与任务直接相关
-的 `.agents/memory/`、`.agents/knowledge/` 和 `.agents/skills/`。先理解现有
-代码和边界，再决定是否需要修改。
+先读任务、已有的相关 Issue 和目标路径的 AGENTS 指令链。确认当前分支、无关改动、
+并行写入和运行中的任务。普通产品改动可以直接在 `dev` 完成，按 `engineering-change`
+验证受影响的行为，满足约定验收后报告结果即可。已有证据足够时只改产品。
+
+按任务查阅相关记录和 Skill。维护 `.agents/` 时读 `.agents/AGENTS.md`，查
+`content-registry.yaml` 中受影响的条目。产品改动本身无需遍历开发目录、更新登记、
+写工作记录或建立 Issue、PR 和 worktree。项目明确要求的检查仍须执行。
 
 `CLAUDE.md` 是本文件的软链接索引，供 Claude Code 从仓库根目录发现同一套规则；
 修改规则只修改 `AGENTS.md`，不要把两份内容分叉。
@@ -22,17 +26,10 @@
 
 ## 工作方式
 
-- 根据任务、用户意图、checkout 状态及并行活动选择直接在 `dev` 开发或隔离工作；
-  工作规模本身不强制创建 worktree。先检查并保留无关改动和运行中的任务；按风险和
-  用户要求分别决定 Issue、审阅和 PR，并执行相应验收；提交和推送仍需明确授权。
-- 需要派出 Herdr worktree 时，事先请维护者确认本次 coding agent、具体模型和 thinking
-  level 三项；已明确提供的选择不重复询问。未确认不得派遣或静默 fallback。
-  使用 Herdr 原生 worktree 能力创建，运行 `bash .agents/scripts/shared/setup-worktree.sh`，
-  并用 `bash .agents/scripts/shared/new-agent-prompt.sh --worktree <worktree> <issue-number>`
-  生成交接。
-  Herdr 不可用时报告，不用原始 Git 创建替代 worktree。
-- issue agent 负责承接任务；多个 PR 的合并及 dev 与 worktree 的集成冲突由 dev 中的
-  协调者处理。相关新 Issue 可以由原 agent 在原 session/worktree 承接，明确范围和交付。
+- 按风险和并行需要决定隔离、审阅和 PR。派遣、并发验收、集成或收尾时，按
+  `issue-workflow` 的入口只读对应流程。新派遣须先确认 coding agent、具体模型和
+  thinking level，已明确的选择不重复询问。仅用 Herdr 原生 worktree，无法使用时
+  报告阻塞，不静默替换。协调者负责集成和冲突处理。
 - 对已授权的 Issue、计划和已知相关问题，持续实施、验证并完成交付；不要因为工作量、
   时间或不确定是否需要继续而停在已知的未完成项。先自行查明并解决可处理的问题；
 - 只有遇到权限、安全、不可逆影响或无法自行判断的实质性选择等具体阻塞时才暂停受影响
@@ -40,14 +37,14 @@
 - 先删掉不必要的规则，再考虑增加规则；
 - 不为特定角色、任务或 benchmark 写特例；
 - 编写或修改代码时默认不添加解释性代码注释，包括技术选型、设计理由和实现说明；
-  需要长期保留的决策、事实和操作分别写入项目的 memory、knowledge 或 skill，任务
-  状态与证据写入 `.project/`。只保留语言或工具运行必需的指令（如 shebang、编码、
+  已有代码、测试或文档能说明的内容无需重复记录。需要长期保留的独有信息按
+  `project-memory-governance` 归档。需要落盘的任务状态和证据放在 `.project/`。
+  只保留语言或工具运行必需的指令（如 shebang、编码、
   类型/检查器指令）及依法或许可证要求保留的内容；不要为此批量删除既有注释；
 - 不用 agent 私有 memory 代替项目级 memory；
-- 先查 `.agents/content-registry.yaml`，区分 shared 内容和 project 内容；
 - 不把状态、日志、receipt 或资产藏在项目外的未知目录；
 - 运行操作使用项目自己的脚本和 CLI，不创建全局命令；
-- 保留无关修改，不重置、覆盖或提交别人的工作；
+- 不重置、覆盖或提交别人的工作；
 - 除非用户明确要求，不提交或推送 Git。
 - 对外可见的 Issue、PR、推送或发布写入前先检查仓库可见性；无论仓库公开还是
   私有，都不得写入凭据、私有数据、本机绝对路径或未经脱敏的日志。

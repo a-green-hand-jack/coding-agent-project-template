@@ -57,7 +57,7 @@ failure reaches the responsible owner without reviving the old session.
 Before retirement, preserve this summary with the migrated event/receipt state
 and record its recoverable destination in the coordinator's current state
 (`issue-workflow` close-out). For a main-checkout coordinator handoff across
-sessions or clients (`issue-workflow` [Coordinator handoff](../issue-workflow/SKILL.md#coordinator-handoff)),
+sessions or clients (`issue-workflow` [Coordinator handoff](../issue-workflow/references/coordination.md#coordinator-handoff)),
 the successor reads that handoff record and existing receipts before acting,
 performs a read-only check and awaits maintainer confirmation before the
 outgoing coordinator closes. On restart, load that entry before processing
@@ -75,7 +75,7 @@ prevent empty turns, or change Codex/Herdr's underlying delivery behavior.
 ## Protocol
 
 Before using caller-relative Herdr commands, apply
-[`issue-workflow`'s identity check](../issue-workflow/SKILL.md#codex-caller-identity-and-isolation).
+[`issue-workflow`'s identity check](../issue-workflow/references/dispatch.md#codex-caller-identity-and-isolation).
 The sender's inherited environment is not the target's identity. Missing/stale
 `HERDR_*` or a live pane with wrong ownership requires authorized read-only
 recovery, not guessed IDs or a shared daemon restart. Use explicit verified IDs
@@ -281,7 +281,7 @@ fixed timer, inspect unchanged state repeatedly or send heartbeats. The existing
 one-initial-plus-at-most-one-conditional-retry bound still applies. On recovery
 read durable state first; elapsed time is neither a retry condition by itself nor
 permission to take write responsibility. Use
-[`issue-workflow`](../issue-workflow/SKILL.md#acceptance-write-responsibility)
+[`issue-workflow`](../issue-workflow/references/acceptance.md#acceptance-write-responsibility)
 for the acceptance boundary and pause/return duties, not a second protocol here.
 
 ## Fixtures

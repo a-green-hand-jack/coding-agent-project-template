@@ -5,6 +5,7 @@ import unittest
 import hashlib
 import json
 import locale
+import re
 import os
 import subprocess
 import sys
@@ -13,7 +14,9 @@ from unittest.mock import patch
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[3]
-WORKFLOW = (REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md").read_text(encoding="utf-8")
+ENTRY = REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md"
+ROUTES = sorted(set(re.findall(r"\]\((references/[-a-z]+\.md)", ENTRY.read_text(encoding="utf-8"))))
+WORKFLOW = "\n".join((ENTRY.parent / route).read_text(encoding="utf-8") for route in ROUTES)
 LIFECYCLE = (REPOSITORY / ".agents/skills/shared/worktree-lifecycle/SKILL.md").read_text(encoding="utf-8")
 PROMPT = (REPOSITORY / ".agents/scripts/shared/new-agent-prompt.sh").read_text(encoding="utf-8")
 
@@ -172,7 +175,7 @@ class GovernanceProtocol(unittest.TestCase):
         files = {
             "memory_gov": REPOSITORY / ".agents/skills/shared/project-memory-governance/SKILL.md",
             "comm": REPOSITORY / ".agents/skills/shared/agent-communication/SKILL.md",
-            "workflow": REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md",
+            "workflow": ENTRY,
             "supervision": REPOSITORY / ".agents/skills/shared/long-running-supervision/SKILL.md",
             "asset": REPOSITORY / ".agents/skills/shared/asset-lifecycle/SKILL.md",
             "fakes": REPOSITORY / ".agents/memory/shared/screen-with-scriptable-fakes.md",
@@ -182,6 +185,7 @@ class GovernanceProtocol(unittest.TestCase):
             "state_root": REPOSITORY / ".agents/memory/shared/product-state-root.md",
         }
         texts = {key: path.read_text(encoding="utf-8") for key, path in files.items()}
+        texts["workflow"] += "\n" + WORKFLOW
         for key, text in texts.items():
             with self.subTest(file=key):
                 self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")

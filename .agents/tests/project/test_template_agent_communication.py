@@ -10,7 +10,7 @@ from pathlib import Path
 REPOSITORY = Path(__file__).resolve().parents[3]
 SKILL = (REPOSITORY / ".agents/skills/shared/agent-communication/SKILL.md").read_text(encoding="utf-8")
 PROMPT = (REPOSITORY / ".agents/scripts/shared/new-agent-prompt.sh").read_text(encoding="utf-8")
-WORKFLOW = (REPOSITORY / ".agents/skills/shared/issue-workflow/SKILL.md").read_text(encoding="utf-8")
+WORKFLOW = (REPOSITORY / ".agents/skills/shared/issue-workflow/references/dispatch.md").read_text(encoding="utf-8")
 
 
 def decision(agent: str, status: str, input_line: str, thread: str | None) -> tuple[str, str]:
@@ -355,7 +355,8 @@ class BacklogReconciliationFixtures(unittest.TestCase):
 
     def test_generated_handoff_and_workflow_use_receive_gate(self) -> None:
         self.assertIn("Classify received backlog before queries, replies or dispatch", PROMPT)
-        self.assertIn("receive-and-reconcile-before-acting", WORKFLOW)
+        coordination = REPOSITORY / ".agents/skills/shared/issue-workflow/references/coordination.md"
+        self.assertIn("receive-and-reconcile-before-acting", coordination.read_text(encoding="utf-8"))
         self.assertIn("zero new GitHub", PROMPT)
         self.assertIn("forced client replies", PROMPT)
 

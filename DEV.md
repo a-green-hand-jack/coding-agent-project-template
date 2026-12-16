@@ -57,7 +57,7 @@ ready-for-review 并等待，通知不授予提交、开 PR、合并或发布权
 核对；实际审阅、合并和新 head 的验证门槛仍须满足。发现漏报的 PR 要按其当前职责
 接收并核验证据；旧 head 验收不证明
 新 head 已完成。完整触发点见
-[`issue-workflow`](.agents/skills/shared/issue-workflow/SKILL.md#delivery-reporting-and-coordinator-reconciliation)，
+[`issue-workflow`](.agents/skills/shared/issue-workflow/references/coordination.md#delivery-reporting-and-coordinator-reconciliation)，
 收据、去重、乱序和恢复规则见
 [`agent-communication`](.agents/skills/shared/agent-communication/SKILL.md#delivery-events-and-recovery)。
 会话未运行时不承诺持续感知；下次活动检查点恢复，不新增常驻轮询。
@@ -68,7 +68,7 @@ ready-for-review 并等待，通知不授予提交、开 PR、合并或发布权
 本协议不修改底层消息队列，也不承诺隐藏通知。
 
 协调者和执行者在同一 checkout 上验收前，按
-[`验收写入责任`](.agents/skills/shared/issue-workflow/SKILL.md#acceptance-write-responsibility)
+[`验收写入责任`](.agents/skills/shared/issue-workflow/references/acceptance.md#acceptance-write-responsibility)
 登记确定版本（含未提交输入）、负责人、相关写入者、保护路径及允许的输出。所有
 相关写入者明确确认暂停后才开始；验收可以写约定的日志和产物，只读评审照常进行。
 独立不可变快照保留来源与隔离证据，无需冻结开发 checkout。新修改要求、漂移、

@@ -334,7 +334,7 @@ entries:
     summary: "Dated native messaging, naming, bootstrap and caller-context observations."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/agent-session-messaging.md"}
-    updated: 2026-11-04
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
     refresh_after: "when the client, naming or messaging capability, or delivery behavior changes; recheck before relying on a different installation"
@@ -440,7 +440,7 @@ entries:
     summary: "Confirm agent, model and thinking level for each template worktree dispatch."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/project/template-work-runs-on-codex.md"}
-    updated: 2026-11-04
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
     legacy_lifecycle: {"supersedes": "previous Pi-based template maintenance dispatch decision", "superseded_by": null}
@@ -778,7 +778,7 @@ entries:
     summary: "Generate a scoped Issue handoff from the current registry and workflow."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/new-agent-prompt.sh"}
-    updated: unknown
+    updated: 2026-12-16
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -918,7 +918,7 @@ entries:
     summary: "Resolve native addresses, reconcile backlog and record distinct delivery/receipt outcomes."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/agent-communication/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/asset-lifecycle/
@@ -964,7 +964,7 @@ entries:
     summary: "Write Issues, PRs, comments and commits around reader decisions and traceable evidence."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/development-writing/SKILL.md"}
-    updated: 2026-12-11
+    updated: 2026-12-16
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1012,7 +1012,7 @@ entries:
     summary: "Classify, register and migrate development content without losing provenance or authority."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/project-memory-governance/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/public-showcase-audit/
@@ -1142,7 +1142,7 @@ entries:
     summary: "Template-only regression checks for agent communication."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_agent_communication.py"}
-    updated: unknown
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_codex_context.py
@@ -1153,7 +1153,7 @@ entries:
     summary: "Template-only regression checks for codex context."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_codex_context.py"}
-    updated: unknown
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_credentials.py
@@ -1186,7 +1186,7 @@ entries:
     summary: "Template-only regression checks for dispatch."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_dispatch.py"}
-    updated: unknown
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_governance.py
@@ -1197,7 +1197,7 @@ entries:
     summary: "Template-only regression checks for governance."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_governance.py"}
-    updated: 2026-12-11
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_migrate.py
@@ -1511,7 +1511,7 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "AGENTS.md"}
-    updated: unknown
+    updated: 2026-12-16
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []

@@ -121,7 +121,7 @@ inspection of replacement and still-surviving old processes. It is not standing
 authorization to repeat that operation. `shutdown_requested` establishes only
 a request; old process exit, corrected tool environment and explicit worker ACK
 need their own evidence. Apply the
-[workflow's diagnostic and migration boundary](../../skills/shared/issue-workflow/SKILL.md#codex-caller-identity-and-isolation)
+[workflow's diagnostic and migration boundary](../../skills/shared/issue-workflow/references/dispatch.md#codex-caller-identity-and-isolation)
 to existing sessions; apply supported isolation to new dispatches without
 bulk-restarting existing sessions or overwriting downstream adaptations.
 

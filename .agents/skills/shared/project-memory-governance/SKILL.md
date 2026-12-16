@@ -5,8 +5,16 @@ description: Classify, register, update and clean shared project development kno
 
 # Project memory governance
 
-Use this skill after a user decision, a correction, a repeatable procedure or a
-fact that future sessions would otherwise need to rediscover.
+Use this skill when maintaining development records. First ask what a future
+maintainer would need that the existing code, tests or docs cannot tell them.
+If nothing is missing, stop. Keep task results in the existing response or
+Issue. Update the owning record in place when a durable decision, fact or
+procedure changes. Avoid parallel accounts of the same change.
+
+For an edit inside a registered package, use its existing entry. Check only
+affected metadata, including the update date. Regenerate indexes only if the
+displayed paths, membership or summaries change. Use the steps below for new
+records or structural changes.
 
 1. Read `.agents/AGENTS.md`, the registry and relevant inbound links before
    choosing a destination. Its six-category contract covers execution, tests,

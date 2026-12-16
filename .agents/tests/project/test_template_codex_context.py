@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-WORKFLOW = (ROOT / ".agents/skills/shared/issue-workflow/SKILL.md").read_text()
+WORKFLOW = (ROOT / ".agents/skills/shared/issue-workflow/references/dispatch.md").read_text()
 COMMUNICATION = (ROOT / ".agents/skills/shared/agent-communication/SKILL.md").read_text()
 PROMPT = (ROOT / ".agents/scripts/shared/new-agent-prompt.sh").read_text()
 
