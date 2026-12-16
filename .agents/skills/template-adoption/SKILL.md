@@ -92,9 +92,10 @@ example assets or project-specific memory and knowledge.
    A product tree is self-contained, never reads `.agents/`, and builds into
    `.project/`. Treat existing output elsewhere as a conflict to resolve in the
    map, not as permission to keep a contradictory layout through adaptation.
-   Map README to positioning and navigation, USER to usage, DEV to extension
-   and maintenance, and memory to decisions and reasons. Link these authorities
-   instead of copying their content into memory or product code.
+   Start with the product purpose, setup and a working example in README.
+   Keep USER.md or DEV.md only if usage or maintenance needs a separate guide.
+   Preserve existing project docs. Remove links to omitted guides, and use
+   project release notes only when the project publishes releases.
    If the repository already carries an earlier adoption whose registry has no
    `template:` block, read the adopted tag from its developer docs or git history
    and backfill the block first, following `template-upgrade`

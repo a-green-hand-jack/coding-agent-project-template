@@ -3,7 +3,7 @@
 这是本模板专属 human 示例，不属于下游共享规范。依据维护者认可的
 [2026-10-28 案例集](https://github.com/a-green-hand-jack/coding-agent-project-template/releases/tag/writing-cases-20261028)，
 保留四类开发文字的历史节选、建议改写和事实待核对状态；共享规则见
-[development-writing](.agents/skills/development-writing/SKILL.md)。
+[development-writing](../../.agents/skills/development-writing/SKILL.md)。
 
 案例集代码锚点为 [3bc452396cf24891a6ce1af8ee2b67972d34ec55](https://github.com/a-green-hand-jack/coding-agent-project-template/tree/3bc452396cf24891a6ce1af8ee2b67972d34ec55)。
 历史原文是案例集在 2026-10-28 读取的公开内容，Issue、PR 和评论正文可能以后再改；

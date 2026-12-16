@@ -295,7 +295,7 @@ class UpgradeFromAnOlderReleaseTests(unittest.TestCase):
         project,registry=self.omission_project({'USER.md':reason},{'USER.md':{}},('USER.md',))
         checker=next((project/'.agents/scripts').rglob('check-development.sh'))
         broken=subprocess.run(['bash',str(checker)],cwd=project,text=True,capture_output=True)
-        self.assertIn('dangling active entry: USER.md',broken.stdout+broken.stderr)
+        self.assertIn('omitted and registered: USER.md',broken.stdout+broken.stderr)
         self.assert_plan_lines(project,{'USER.md':'kept out: USER.md (omitted locally)'})
         merged=self.assert_upgraded_without_duplicates(project,registry)
         self.assertNotIn('USER.md',{e['path'] for e in merged['entries']})
@@ -643,6 +643,18 @@ class TemplateCommandSyncTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         after = catalog.loads((root/REGISTRY).read_text())
         self.assertFalse([e for e in after['entries'] if e['scope'] == 'template'])
+
+    def test_upgrade_keeps_readme_only_project(self):
+        root = self.project(self.old, own=True)
+        for name in ("DEV.md", "USER.md", "RELEASE_NOTES.md"):
+            (root / name).unlink(missing_ok=True)
+        result = self.run_command(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((root / "README.md").read_text(), OWN_FILES["README.md"])
+        for name in ("DEV.md", "USER.md", "RELEASE_NOTES.md"):
+            self.assertFalse((root / name).exists())
+        checked = self.check(root)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
     def test_optional_entry_without_a_file_becomes_an_omission(self):
         root = self.project(self.old, own=True)

@@ -35,7 +35,7 @@ v0.1.20 已有三个平面、隔离 worktree、依赖记录和输入行检查。
 同时写清负责人、子 PR 的目标、最终 dev PR 和验收责任。子 PR 合入父分支只完成
 该子任务的集成；父任务要到联合验收和最终 dev 交付完成后才算结束。
 
-![流程示意：明确项目与目录契约，登记任务身份，独立实现并等待所需上游，同步目标完成验收，复核交付证据；有未完职责则保留或经授权确认移交，没有未完职责才停止进程、迁移校验并回收。](.github/release-examples/coordination-flow.png)
+![流程示意：明确项目与目录契约，登记任务身份，独立实现并等待所需上游，同步目标完成验收，复核交付证据；有未完职责则保留或经授权确认移交，没有未完职责才停止进程、迁移校验并回收。](../release-examples/coordination-flow.png)
 
 *图 1｜协作交付的核心流程示意。箭头表示责任与先后条件，不表示耗时、自动执行
 或真实运行结果。图中的“等待上游”只适用于需要它的验收；没有依赖的任务继续
@@ -123,4 +123,4 @@ tag、下游升级结果或未测量的收益。
 - [合并后固定代码](https://github.com/a-green-hand-jack/coding-agent-project-template/tree/6fde6aadd140e70b39458d5b3dfbe0160dc8a690)；
   [从前版到该提交的完整比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/822a749b6055b52cab88566cc3f51d4494e0a53e...6fde6aadd140e70b39458d5b3dfbe0160dc8a690)。
 - [Issue #115：本发布示例与写作流程](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/115)；
-  [流程图源](.github/release-examples/coordination-flow.mmd)。
+  [流程图源](../release-examples/coordination-flow.mmd)。

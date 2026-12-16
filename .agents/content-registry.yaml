@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-  version: v0.1.52
+  version: v0.1.53
 writing:
   language: "中文"
   issue_sections: "最终目标, 实现哲学, 现状和问题, 怎么办, 验收, 不做"
@@ -86,14 +86,6 @@ policy: {
       },
       {
         "pattern": "RELEASE_NOTES.md",
-        "reason": "Standard entrypoint or established external format."
-      },
-      {
-        "pattern": "RELEASE_EXAMPLE.md",
-        "reason": "Standard entrypoint or established external format."
-      },
-      {
-        "pattern": "DEVELOPMENT_WRITING_EXAMPLE.md",
         "reason": "Standard entrypoint or established external format."
       },
       {
@@ -1009,7 +1001,7 @@ entries:
     kind: document
     scope: template
     owner: template-maintainers
-    summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
+    summary: "Small versioned diagram source and static image for .github/examples/release.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/coordination-flow.mmd"}
     supersedes: []
@@ -1019,7 +1011,7 @@ entries:
     kind: document
     scope: template
     owner: template-maintainers
-    summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
+    summary: "Small versioned diagram source and static image for .github/examples/release.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/coordination-flow.png"}
     supersedes: []
@@ -1029,7 +1021,7 @@ entries:
     kind: document
     scope: template
     owner: template-maintainers
-    summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
+    summary: "Small versioned diagram source and static image for .github/examples/release.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/mermaid.json"}
     supersedes: []
@@ -1084,11 +1076,12 @@ entries:
     scope: project
     owner: project-maintainers
     summary: "Repository-owned content; preserve during template upgrades."
+    optional: true
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "DEV.md"}
     supersedes: []
     superseded_by: []
-  - path: DEVELOPMENT_WRITING_EXAMPLE.md
+  - path: .github/examples/development-writing.md
     id: content-0c5e67f956787359
     kind: document
     scope: template
@@ -1123,7 +1116,7 @@ entries:
     upgrade: review
     supersedes: []
     superseded_by: []
-  - path: RELEASE_EXAMPLE.md
+  - path: .github/examples/release.md
     id: content-52c2bbc16305d22f
     kind: document
     scope: template
@@ -1150,6 +1143,7 @@ entries:
     scope: project
     owner: project-maintainers
     summary: "Repository-owned content; preserve during template upgrades."
+    optional: true
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "USER.md"}
     supersedes: []
