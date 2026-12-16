@@ -1149,7 +1149,11 @@ moved, go back to step 2.
    visible on the PR or the Issue; without it, do not merge and report.
    `mergeable` `UNKNOWN` means GitHub is still computing it; query again.
 
-   The gate is `<LOCAL_CHECK>`, not CI. If no issue worktree exists, inspect
+   Run the full `<LOCAL_CHECK>` merge gate even if focused development checks
+   passed. CI cannot replace it. A product-only diff can pass on existing
+   evidence from these checks. Require test or documentation edits only for
+   a specific gap or project requirement (see `engineering-change`).
+   If no issue worktree exists, inspect
    the PR's exact latest head in an already authorized, safe checkout or an
    independently immutable snapshot, protect its inputs as specified in
    [Acceptance write responsibility](#acceptance-write-responsibility), and

@@ -20,11 +20,26 @@ the full authorized outcome rather than treating a smaller edit as the goal.
    retries or interruption are possible, consider idempotence and recovery; where
    concurrent writers matter, isolate state or enforce ownership. Apply these
    choices to the actual operation, not as universal architecture mandates.
-4. Check meaningful behavior through the interface relevant to its users. Prefer
-   tests that fail for the defect or behavioral regression they are meant to
-   detect; when practical, observe the expected failure before the fix. Avoid
-   tests that merely mirror implementation. Use other evidence when a useful test
-   is not practical, and report its limits.
+4. During development, run existing checks that exercise the affected behavior
+   through the interface users rely on. If a useful test is impractical, report
+   other evidence and its limits. When the evidence covers the risk and agreed
+   requirements, the product change can stand alone. Keep all required Issue,
+   merge and release checks.
+
+   - Add an assertion for a specific regression worth preventing that existing
+     checks miss. If a check blocks a valid change, first verify the promise
+     it protects. Preserve valid coverage and explain why you replace or retire
+     an obsolete assertion. Avoid tests that merely mirror implementation.
+   - Update usage docs when public usage changes, project memory when a lasting
+     decision changes, and registry entries when the managed content they
+     describe changes. Running a check alone requires none of these edits.
+
+   For example, if a directory automatically discovers a new valid entry and
+   usage stays the same, verify discovery and stop. If the total was never a
+   requirement, drop a stale count assertion instead of bumping it. Leave rules
+   and usage docs alone. If discovery accepts an invalid entry, reproduce it
+   with that input and verify rejection after the fix. When existing checks
+   miss this requirement, keep the input as a focused regression case.
 
    When claiming that a skill or instruction changed agent behavior, name the
    target task and the expected action. For example, a skill may be installed

@@ -61,7 +61,10 @@ example assets or project-specific memory and knowledge.
    the file and records `adopted-but-unavailable`: `gh workflow disable
    template-check.yml` stops the red runs that never began, and `gh workflow
    enable` restores them later without touching the file. Either way fill
-   `<LOCAL_CHECK>` with the project's own check commands; CI only marks the PR.
+   `<LOCAL_CHECK>` with the project's required local merge checks. CI only marks
+   the PR. Keep existing acceptance and release requirements. During development,
+   follow `engineering-change` to choose checks by risk. Adopting this guidance
+   requires no bulk rewrite of tests, docs or registry entries.
    Map the writing conventions (`issue-workflow`, "Writing conventions"): write
    the maintainer's working language and Issue opening sections in the
    registry's `writing:` block, or leave the block out when nothing is

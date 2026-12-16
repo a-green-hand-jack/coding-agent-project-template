@@ -976,7 +976,7 @@ entries:
     summary: "Implement, debug and refactor code with behavior-focused evidence."
     status: active
     source: {"url": "https://github.com/unclebob/ub-mode", "note": "Independently written selective adaptation"}
-    updated: 2026-12-04
+    updated: 2026-12-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/issue-workflow/
@@ -987,7 +987,7 @@ entries:
     summary: "Scope, dispatch, protect acceptance inputs, integrate and close an Issue with explicit ownership."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/issue-workflow/SKILL.md"}
-    updated: 2026-12-11
+    updated: 2026-12-16
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1048,7 +1048,7 @@ entries:
     summary: "Adapt the target repository's rules, product paths and acceptance commands."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/template-adoption/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-16
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
