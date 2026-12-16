@@ -778,7 +778,6 @@ def complete_entry(entry, path):
     result.setdefault("summary", "Legacy project entry; see preserved source record.")
     result.setdefault("status", "active")
     result.setdefault("source", "unknown")
-    result.setdefault("updated", "unknown")
     result.setdefault("supersedes", [])
     result.setdefault("superseded_by", [])
     if result.get("scope") == "shared_with_adaptation": result.setdefault("adaptation", "Preserve local adaptation; review against source release.")

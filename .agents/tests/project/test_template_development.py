@@ -15,7 +15,6 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'.agents/scripts/shared'))
 sys.path.insert(0,str(ROOT/'.agents/tests/project'))
 import content_registry as registry
-import test_template_support as template_support
 
 
 class DevelopmentContractTests(unittest.TestCase):
@@ -46,6 +45,14 @@ class DevelopmentContractTests(unittest.TestCase):
 
     def entry(self, path):
         return next(e for e in self.data['entries'] if e['path']==path)
+
+    def test_registry_accepts_undated_entries_and_validates_supplied_dates(self):
+        entry=self.data['entries'][0]
+        entry.pop('updated', None)
+        result=self.check()
+        self.assertEqual(result.returncode,0,result.stderr)
+        entry['updated']='yesterday'
+        self.rejected('invalid updated')
 
     def test_omission_records_are_checked_together(self):
         live=self.entry('.agents/memory/shared/issue-close-out.md')
@@ -131,10 +138,26 @@ class DevelopmentContractTests(unittest.TestCase):
     def test_valid_catalog_and_relative_git_symlinks(self):
         result=self.check()
         self.assertEqual(result.returncode,0,result.stderr)
-        modes=subprocess.check_output(['git','ls-files','-s'],cwd=self.root,text=True)
-        links=[line for line in modes.splitlines() if line.endswith('/CLAUDE.md') or line.endswith('\tCLAUDE.md')]
-        self.assertEqual(len(links),20)
-        self.assertTrue(all(line.startswith('120000 ') for line in links))
+        modes=subprocess.check_output(['git','ls-files','-s','-z'],cwd=self.root,text=True)
+        tracked={line.split('\t',1)[1]:line.split()[0] for line in modes.split('\0') if line}
+        for path in tracked:
+            if Path(path).name=='AGENTS.md' and (path=='AGENTS.md' or path.startswith('.agents/')):
+                link=Path(path).with_name('CLAUDE.md')
+                self.assertEqual(tracked.get(str(link)),'120000',str(link))
+                self.assertEqual(os.readlink(self.root/link),'AGENTS.md')
+
+    def test_product_edits_do_not_require_registration(self):
+        product=self.root/'src'/'ExampleProduct.py'
+        product.write_text('print("ready")\n')
+        catalog=self.path.read_bytes()
+        result=subprocess.run(['bash','.agents/scripts/shared/check-development.sh'],
+                              cwd=self.root,text=True,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(self.path.read_bytes(),catalog)
+        self.data['entries'].append({'path':'src/*.py','id':'explicit-product-files','kind':'code',
+            'scope':'project','owner':'project','summary':'Explicitly managed files.',
+            'status':'active','source':'fixture'})
+        self.rejected('naming violation: src/ExampleProduct.py')
 
     def test_release_notes_retains_only_current_release_section(self):
         from markdown_it import MarkdownIt
@@ -299,40 +322,30 @@ class DevelopmentContractTests(unittest.TestCase):
         self.rejected('obsolete registry history blocks: legacy_inventory, migrations')
         self.assertIn('adopt the template again', self.check().stderr)
 
-    def test_normalized_test_discovery_does_not_shrink(self):
-        def names(source):
-            tree=ast.parse(source)
-            return {c.name+'.'+f.name for c in tree.body if isinstance(c,ast.ClassDef)
-                    for f in c.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_')}
+    def test_current_template_cases_are_discoverable(self):
+        directory=ROOT/'.agents/tests/project'
+        expected=set()
+        for name in registry.git_files(ROOT):
+            path=ROOT/name
+            if not path.is_relative_to(directory) or not path.match('test_template_*.py') or not path.is_file():
+                continue
+            tree=ast.parse(path.read_text(encoding='utf-8'))
+            module='.'.join(path.relative_to(directory).with_suffix('').parts)
+            for cls in tree.body:
+                if isinstance(cls,ast.ClassDef):
+                    expected.update(f'{module}.{cls.name}.{method.name}' for method in cls.body
+                                    if isinstance(method,(ast.FunctionDef,ast.AsyncFunctionDef))
+                                    and method.name.startswith('test_'))
+
         def flatten(suite):
             for item in suite:
                 if isinstance(item,unittest.TestSuite):yield from flatten(item)
                 else:yield item.id()
-        discovered=set(flatten(unittest.defaultTestLoader.discover(str(ROOT/'.agents/tests/project'),pattern='test_template_*.py')))
-        # The moves are history now: read the last registry that recorded them.
-        # A repository copied from the template has no template release to read
-        # there, so this skips outside the template repository.
-        template_support.require_releases(self)
-        history=None
-        for tag in sorted(subprocess.check_output(['git','tag','-l','v*'],cwd=ROOT,text=True).split(),
-                          key=lambda value: [int(part) for part in value[1:].split('.')], reverse=True):
-            text=subprocess.check_output(['git','show',tag+':.agents/content-registry.yaml'],cwd=ROOT,text=True)
-            if '\nmigrations:' in text:
-                history=registry.loads(text);break
-        self.assertIsNotNone(history,'no release tag records the historical migration map')
-        compared=0
-        for move in history['migrations']:
-            if move.get('entity')=='registration':continue
-            for old in move['from']:
-                if not old['path'].startswith('.agents/tests/test_'):continue
-                before=subprocess.check_output(['git','show',move['source_commit']+':'+old['path']],cwd=ROOT,text=True)
-                new=move['to'][0]['path']
-                self.assertLessEqual(names(before),names((ROOT/new).read_text()),new)
-                normalized={Path(new).stem+'.'+name for name in names(before)}
-                self.assertLessEqual(normalized,discovered,new)
-                compared+=1
-        self.assertEqual(compared,9)
 
+        loader=unittest.TestLoader()
+        discovered=set(flatten(loader.discover(str(directory),pattern='test_template_*.py')))
+        self.assertFalse(loader.errors,loader.errors)
+        self.assertFalse(expected-discovered,sorted(expected-discovered))
 
 
 class BytecodePolicyTests(unittest.TestCase):

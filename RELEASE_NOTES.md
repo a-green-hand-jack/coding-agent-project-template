@@ -1,27 +1,20 @@
 # Release notes
 
-## v0.1.52 — 发布说明单版本防呆、注册表更新时间对齐与仓库卫生清理
+## Unreleased
 
-### 版本变化
+### 日常开发
 
-- **`RELEASE_NOTES.md` 单当前版本契约修复与防回归单测**：按 `DEV.md`“HEAD 的 `RELEASE_NOTES.md` 只保留当前版本的条目，旧条目在各 release tag 的 `RELEASE_NOTES.md` 里”的契约，移除 `v0.1.51` 发布时误留的上一版 `## v0.1.50` 历史段落，并在 `.agents/tests/project/test_template_development.py` 新增 `test_release_notes_retains_only_current_release_section` 回归单测，自动校验 HEAD 的 `RELEASE_NOTES.md` 仅包含当前 `template.version` 版本小节（或准备期的 `Unreleased`）与 `## Starting from this template`。
-- **注册表 `updated` 元数据对齐与 `.dockerignore` 补齐**：
-  - 对 `.agents/content-registry.yaml` 中实际内容发生过更新但 `updated` 字段滞后或仍为 `unknown` 的条目（含近期变更的共享脚本、共享技能、记忆/知识记录与模板测试模块），按非纯目录迁移的真实 Git 内容提交日期逐项对齐 `updated` 字段；
-  - 在 `.dockerignore` 中补充排除根目录两份模板示例文档 `DEVELOPMENT_WRITING_EXAMPLE.md` 与 `RELEASE_EXAMPLE.md`，与其余根目录 human 文档保持一致的容器构建上下文隔离边界。
+普通产品改动按风险验证。已有检查足够时，只需改产品。协作、派遣和合并步骤
+按需查阅。合并前可复用同一提交上可核实的本地检查，集成和发布仍独立验收。
+登记表保留已有日期，新条目可以省略 `updated`，修改历史由 Git 提供。
 
-### 用户影响
+### Upgrading a project from v0.1.52
 
-直接通过 **Use this template** 或克隆默认分支起步的新项目获得干净的单条目 `RELEASE_NOTES.md` 与更完整的默认 `.dockerignore` 排除列表；已采用模板的下游项目在升级时无任何脚本命令行、退出码或 `content-registry.yaml` schema 变更。仓库同时清理了已合并历史分支 `fix/issue-185-assets-optional` 并刷新本地 `.project/state/current-recovery.md` 恢复导航索引。
-
-### 验证与边界
-
-本版在本地 `dev` 分支通过 `setup-worktree.sh`、`check-development.sh`（137 项注册记录、六类目录、链接与索引一致）、`check-shells.sh`（11 个 Shell 文件）、`diagnose-environment.sh`、`inspect-state.sh`、`writing.py sync`、全仓 Markdown 锚点与私有下游名零泄漏扫描，以及全部 208 项模板单元测试（含新增 `RELEASE_NOTES.md` 单当前版本结构防呆单测及 `v0.1.51 -> v0.1.52` 等全量历史版本升级回归）。
-
-### Upgrading a project from v0.1.51
-
-**Command only.** 按[目标版本命令规程](https://github.com/a-green-hand-jack/coding-agent-project-template/blob/v0.1.52/.agents/skills/shared/template-upgrade/SKILL.md#run-the-target-release-command)执行升级即可自动同步注册表元数据与可选 `.dockerignore` 变更，并完整保留各项目自己的 `RELEASE_NOTES.md` 与 `## In this repository` 本地适配段。
-
-[完整版本比较](https://github.com/a-green-hand-jack/coding-agent-project-template/compare/v0.1.51...v0.1.52)
+1. 使用目标版本的升级命令。检查预览中提示的本地适配，保留项目的验收要求。
+2. 如果建仓流程依赖在 `main` 上执行 setup 自动推送分支，请改成由维护者单独执行
+   `bash .agents/scripts/shared/init-branches.sh`。已有分支配置的仓库无需重跑。
+3. 如果项目引用了 `issue-workflow/SKILL.md` 的旧章节，按该入口中的链接更新到
+   `references/` 下对应文件。本地适配继续放在原来的 `SKILL.md` 末尾。
 
 ## Starting from this template
 
@@ -44,7 +37,7 @@
      在下一次推送前执行 `gh workflow disable template-check.yml --repo OWNER/PROJECT`；
      服务恢复后用 `gh workflow enable template-check.yml --repo OWNER/PROJECT`。已有必需检查的分支应遵循自己的合并规则。[GitHub 的跳过规则](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs)
 3. 设置 registry 的 `writing:` 或省略声明；生成表单时分别采用声明的栏目顺序或共用问题顺序。检查并提交以上本地改动，再推送。固定 tag 起步时使用 `git push -u origin main`；GitHub 生成的项目使用其已有分支。
-4. 运行 `bash .agents/scripts/shared/setup-worktree.sh`。本地在 main 上会初始化并推送集成分支，GitHub CLI 可用时同时设置所选仓库的默认分支。若分支初始化失败，修复错误后重试；主动跳过时使用 `SKIP_BRANCH_INIT=1`。用 `diagnose-environment.sh` 核对结果。
+4. 运行 `bash .agents/scripts/shared/setup-worktree.sh` 准备本地环境。需要建立集成分支时，维护者确认远端和权限后单独执行 `bash .agents/scripts/shared/init-branches.sh`，再用 `diagnose-environment.sh` 核对。
 5. 修改 `README.md`、`USER.md` 中的项目占位内容；`DEV.md` 保留时一并改（v0.1.35 起
    下游可以删除它）。产品树不是 `src/` 时，在 `AGENTS.md` 的“三个平面”和 `README.md`
    的目录表中写明。

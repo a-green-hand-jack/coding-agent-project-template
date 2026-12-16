@@ -93,15 +93,13 @@ class GovernanceProtocol(unittest.TestCase):
             self.assertIn("SessionStart", text)
             self.assertIn("blanket", text)
             self.assertIn(".project/state/", text)
-        self.assertIn("unknown", WORKFLOW)
-        self.assertIn("inspection command/output", WORKFLOW)
 
-    def test_implementation_and_delivery_are_distinct(self) -> None:
-        self.assertIn("Separate implementation from delivery", WORKFLOW)
-        for evidence in ("named commit", "pushed", "remote head", "PR targets", "review approval", "close-out"):
-            self.assertIn(evidence, WORKFLOW)
-        self.assertIn("PR readiness gate", WORKFLOW)
-        self.assertIn("stale check", WORKFLOW)
+    def test_delivery_procedures_are_reachable_from_the_issue_entry(self) -> None:
+        self.assertIn("references/merge.md", ROUTES)
+        self.assertIn("references/close-out.md", ROUTES)
+        merge = (ENTRY.parent / "references/merge.md").read_text(encoding="utf-8")
+        for boundary in ("headRefOid", "<LOCAL_CHECK>", "<PRE_MERGE_GATE>", "gh pr merge", "acceptance.md"):
+            self.assertIn(boundary, merge)
 
     def test_closed_workspace_recovery_keeps_herdr_as_the_manager(self) -> None:
         self.assertIn("empty `open_workspace_id`", LIFECYCLE)
@@ -171,58 +169,12 @@ class GovernanceProtocol(unittest.TestCase):
             ).stdout.strip()
             self.assertEqual(status, "")
 
-    def test_shared_governance_skills_and_memory_additions_remain_project_neutral(self) -> None:
-        files = {
-            "memory_gov": REPOSITORY / ".agents/skills/shared/project-memory-governance/SKILL.md",
-            "comm": REPOSITORY / ".agents/skills/shared/agent-communication/SKILL.md",
-            "workflow": ENTRY,
-            "supervision": REPOSITORY / ".agents/skills/shared/long-running-supervision/SKILL.md",
-            "asset": REPOSITORY / ".agents/skills/shared/asset-lifecycle/SKILL.md",
-            "fakes": REPOSITORY / ".agents/memory/shared/screen-with-scriptable-fakes.md",
-            "cred": REPOSITORY / ".agents/skills/shared/credential-setup/SKILL.md",
-            "cost": REPOSITORY / ".agents/memory/shared/provider-cost-routing.md",
-            "llm_cred": REPOSITORY / ".agents/memory/shared/llm-credentials.md",
-            "state_root": REPOSITORY / ".agents/memory/shared/product-state-root.md",
-        }
-        texts = {key: path.read_text(encoding="utf-8") for key, path in files.items()}
-        texts["workflow"] += "\n" + WORKFLOW
-        for key, text in texts.items():
-            with self.subTest(file=key):
-                self.assertNotIn("\n## In this repository\n", "\n" + text + "\n")
-
-        self.assertIn("## Harvesting client-private memory", texts["memory_gov"])
-        self.assertIn("**No-FYI**", texts["comm"])
-        self.assertIn("`blocked` state", texts["comm"])
-        self.assertIn("### Coordinator handoff", texts["workflow"])
-        self.assertIn("### Reusing an existing worktree for a related Issue", texts["workflow"])
-        self.assertIn("git rev-list --count HEAD..origin/<TARGET_BASE> > 0", texts["workflow"])
-        self.assertIn("git hash-object -w --stdin", texts["workflow"])
-        self.assertIn("git update-index --cacheinfo", texts["workflow"])
-        self.assertIn("git checkout-index --prefix=", texts["workflow"])
-        self.assertIn("### Optional cross-repository milestone convergence", texts["workflow"])
-        self.assertIn("before-<date>", texts["workflow"])
-        self.assertIn("after-<date>", texts["workflow"])
-        self.assertIn("bidirectionally", texts["workflow"])
-        self.assertIn("two-stage non-polluting idle gate", texts["supervision"])
-        self.assertIn("/proc/pressure/io", texts["supervision"])
-        self.assertIn("docker pause", texts["supervision"])
-        self.assertIn("tmpfs", texts["supervision"])
-        self.assertIn("01777", texts["supervision"])
-        self.assertIn("BrokenPipeError", texts["supervision"])
-        self.assertIn("quota-window exhaustion", " ".join(texts["supervision"].split()))
-        self.assertIn(".agents/knowledge/project/", texts["supervision"])
-        self.assertIn("status: paused", texts["cost"])
-        self.assertIn("status: excluded", texts["cost"])
-        self.assertIn("fail-closed", texts["cost"])
-        self.assertIn("status: paused", texts["llm_cred"])
-        self.assertIn(".project/<name>-dir", texts["state_root"])
-        self.assertIn("df -i", texts["asset"])
-        self.assertIn("Zero-duplication cutover", texts["asset"])
-        self.assertIn("## Consuming external or cross-repository incremental snapshots", texts["asset"])
-        self.assertIn("each primary key has a single completed non-null record", " ".join(texts["asset"].split()))
-        self.assertIn("fake-not-a-secret-token", texts["fakes"])
-        self.assertIn("[redacted]", texts["fakes"])
-        self.assertIn("screen-with-scriptable-fakes", texts["cred"])
+    def test_shared_skills_and_memory_leave_local_adaptations_to_adopters(self) -> None:
+        for category in ("skills", "memory"):
+            root = REPOSITORY / ".agents" / category / "shared"
+            for path in root.rglob("*.md"):
+                with self.subTest(path=path.relative_to(REPOSITORY)):
+                    self.assertNotIn("## In this repository", path.read_text(encoding="utf-8").splitlines())
 
     def test_zero_disk_perturbation_index_staging_and_isolated_snapshot_check(self) -> None:
         git_identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]

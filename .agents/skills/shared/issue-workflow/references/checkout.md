@@ -70,8 +70,9 @@
       checks such as `check-development.sh` resolve tracked files and `120000`
       symlink modes without touching the shared `.git`), pass the checkout's
       resolved `AGENTS_PYTHON` when `.project/venv` or `.venv` provides Python
-      dependencies, and pass `bash .agents/scripts/shared/check-development.sh`
-      and `<LOCAL_CHECK>` inside `<tmpdir>` before committing and pushing at once
+      dependencies, and pass `<LOCAL_CHECK>` inside `<tmpdir>`. Include
+      `bash .agents/scripts/shared/check-development.sh` once for development
+      content changes. Verify the staged version before authorized delivery
       (removing `<tmpdir>` afterward). This read-only pre-commit verification
       export never substitutes for a Herdr worktree during development, is not
       required when the working tree holds no other session's unstaged or untracked

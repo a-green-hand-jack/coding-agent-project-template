@@ -25,10 +25,6 @@ printf '%s\n' "$root" > "$state/home"
   printf 'PROJECT_STATE=%q\n' "$state"
 } > "$state/worktree.env"
 
-if [[ "${SKIP_BRANCH_INIT:-0}" != 1 && "${CI:-}" != true && "${GITHUB_ACTIONS:-}" != true && "$branch" == main ]]; then
-  bash .agents/scripts/shared/init-branches.sh
-fi
-
 [[ -f .env.example ]] || echo 'warning: .env.example is missing' >&2
 # A repository without an assets/ directory keeps no external payloads.
 [[ ! -d assets || -f assets/MANIFEST.yaml ]] || echo 'warning: assets/MANIFEST.yaml is missing' >&2

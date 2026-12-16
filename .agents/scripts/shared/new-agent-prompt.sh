@@ -48,14 +48,12 @@ dispatch=$(printf '%s\n' "$body" | awk '
 if [[ -n "$worktree" ]]; then
   printf -v location 'Branch: %s\nWorktree: %s (already created from %s; do not create another worktree or branch)' \
     "$branch" "$worktree" "$target_base"
-  start='Start in that worktree and run:'
   boundary="Work only in that worktree: do not edit the canonical checkout or another
 Issue's worktree, and do not create another worktree or branch.
 "
 else
   printf -v location 'Branch: %s (already created from %s by the coordinator; verify it)' \
     "$branch" "$target_base"
-  start='Start in the new worktree and run:'
   boundary=
 fi
 # The project's declared writing conventions (issue-workflow, "Writing conventions").
@@ -71,8 +69,10 @@ Issue: $url
 $location
 PR target: $target_base (a parent integration target must be declared in the Issue)
 
-$start
-  bash .agents/scripts/shared/setup-worktree.sh
+Confirm the repository, branch and worktree path before editing. Verify the
+coordinator's setup result and .project/home against this checkout. If setup
+has not run, run bash .agents/scripts/shared/setup-worktree.sh once. Resolve
+a mismatch or failed setup before using its state.
 $boundary
 Read the Issue and the AGENTS.md chain for the paths you will change.
 Consult only relevant records and procedures. Use the project settings in
@@ -106,15 +106,15 @@ Working rules for this session:
   only known, necessary hooks; stop on an unknown, changed, or uninspectable
   hook and report its exact name and evidence. Never blanket-approve or
   blanket-reject hooks.
-- Verify to completion. Run every check the Issue's acceptance and the
-  project's local check (the issue-workflow <LOCAL_CHECK> slot) call for,
-  including real runs. After a push you
+- During development verify the affected product behavior. At acceptance run
+  the required Issue checks, including required real runs. For PR delivery
+  complete the local merge checks (the issue-workflow <LOCAL_CHECK> slot)
+  on the final head. Report the exact version, commands and results once so
+  the coordinator can verify them under the merge rules. After a push you
   may read gh pr checks and report its state (passed, failed or not run), but do
   not wait for it and do not stop because CI did not run; the local result is
-  the evidence. Report one definite result with the commands and their output. Name only a
-  step the maintainer alone can perform (an interactive login, a decision) as
-  a blocker, saying what they must do. Do not add a "not verified" list, and
-  never claim a check that was not run.
+  the evidence. If only the maintainer can unblock a step, state the required
+  action. Never claim a check that was not run.
 - Keep real runs small and sufficient. Before a real run, judge whether the
   change can affect something the system must keep doing; a change the
   regression checks already cover needs no real run. A run that is needed uses

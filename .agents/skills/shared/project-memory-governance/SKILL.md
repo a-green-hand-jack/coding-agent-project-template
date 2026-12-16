@@ -11,8 +11,8 @@ If nothing is missing, stop. Keep task results in the existing response or
 Issue. Update the owning record in place when a durable decision, fact or
 procedure changes. Avoid parallel accounts of the same change.
 
-For an edit inside a registered package, use its existing entry. Check only
-affected metadata, including the update date. Regenerate indexes only if the
+For an edit inside a registered package, leave the registry alone unless the
+metadata itself changes. Git tracks edits. Regenerate indexes only if the
 displayed paths, membership or summaries change. Use the steps below for new
 records or structural changes.
 
@@ -29,9 +29,9 @@ records or structural changes.
    date only evidence and preserve month-only dates. Register required standard,
    lockfile or vendor names with reasons rather than silently exempting them.
 4. Register each independent document or package once, with a stable ID, path,
-   kind, scope, owner, summary, status, source and updated date (or explicit
-   unknown). Keep lifecycle/ownership/replacement IDs in registry; body
-   frontmatter owns content-specific sources/dates/applicability. Knowledge adds
+   kind, scope, owner, summary, status and source. Keep lifecycle, ownership
+   and replacement IDs in the registry. Body frontmatter owns sources, dates
+   and applicability. Knowledge adds
    refresh_after; adapted content adds adaptation guidance and keeps its trailing
    local section. Never infer historical metadata without evidence.
 5. Before moving, merging, extracting or retiring content, record the reviewed

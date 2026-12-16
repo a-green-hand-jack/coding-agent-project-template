@@ -85,8 +85,6 @@ class CodexContextScenarios(unittest.TestCase):
     def test_cwd_or_title_alone_cannot_recover(self) -> None:
         candidate = Context(env=(), diagnostic_authorization=True, returned_ownership=True)
         self.assertEqual(caller_action(candidate), "diagnose-read-only")
-        self.assertIn("Cwd/title alone is insufficient", WORKFLOW)
-        self.assertIn("Never export invented", WORKFLOW)
 
     def test_exact_identity_requires_all_four_nonempty_fields(self) -> None:
         invalid = ((), ("1",), ("1", "fixture-w", "fixture-t"),
@@ -119,17 +117,12 @@ class CodexContextScenarios(unittest.TestCase):
         old_cli = Context(supports_isolation=False)
         self.assertEqual(caller_action(old_cli), "stop-capability-gap")
         self.assertEqual(caller_action(replace(old_cli, proven_alternative=True)), "verify-worker-and-ack")
-        self.assertIn("never silently omit", WORKFLOW)
-        self.assertIn("version-specific evidence and authorization", WORKFLOW)
 
     def test_other_sessions_do_not_authorize_restart(self) -> None:
         self.assertEqual(restart_action({"owned"}, {"owned"}, False), "diagnose-only")
         self.assertEqual(restart_action({"owned", "other"}, {"owned"}, True), "diagnose-only")
         self.assertEqual(restart_action({"owned", "other"}, {"owned", "other"}, True),
                          "request-then-verify")
-        self.assertIn("Before\nany shared daemon restart", WORKFLOW)
-        self.assertIn("affected sessions, owners", WORKFLOW)
-        self.assertIn("Existing sessions are not bulk-migrated", WORKFLOW)
 
     def test_shutdown_request_is_not_exit_environment_or_ack(self) -> None:
         for old_exited, corrected, ack in ((False, False, False), (True, False, False),
@@ -151,12 +144,10 @@ class CodexContextScenarios(unittest.TestCase):
         for *inputs, expected in scenarios:
             with self.subTest(inputs=inputs):
                 self.assertEqual(queue_result(*inputs), expected)
-        self.assertIn("including after its first turn", COMMUNICATION)
-        self.assertIn("reconcile the same event ID", COMMUNICATION)
 
     def test_generated_handoff_and_dispatch_share_boundary(self) -> None:
         for text in (WORKFLOW, PROMPT):
-            for marker in ("--no-daemon", "native thread", "allowlisted", "read-only diagnosis"):
+            for marker in ("--no-daemon", "HERDR", ".project/state/"):
                 self.assertIn(marker, text)
         self.assertIn("--timeout 60000 -- --no-daemon --model", WORKFLOW)
         self.assertIn("#codex-caller-identity-and-isolation", COMMUNICATION)

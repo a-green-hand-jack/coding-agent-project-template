@@ -38,72 +38,26 @@ thinking level；已明确提供的选择不重复询问，缺少任何一项时
 [中文对照案例](DEVELOPMENT_WRITING_EXAMPLE.md) 展示实际改写。项目的写作语言和 Issue
 栏目顺序在 `.agents/content-registry.yaml` 的 `writing` 中维护。
 
-实现依赖与验收依赖分开记录。接口固定且可以独立推进的部分可以提前开发，
-但须在上游合并后同步目标分支并完成集成验收；真实 blocked-by 不得绕过，混合
-范围需要拆成依赖准确的子任务。执行者负责所承接 Issue 的实现、验证和证据回报；
-协调者在 dev checkout 负责跨 PR 的合并及集成冲突，并负责依赖重评估、通知与复核。
-等待记录写明事件、责任人、关联 head/run、未完事项和后续动作。通信的提交、
-接收确认与任务完成分别记录，具体传输与权限边界见 `agent-communication`。
+单人开发按[工程变更指导](.agents/skills/shared/engineering-change/SKILL.md)验证产品行为。
+能用已有检查说明结果时即可结束。以下流程仅用于相应操作。
 
-实现者在实现/验收完成、PR 创建、影响审阅的新 head、阻塞或验收失败，以及职责或
-关闭条件变化时，主动向交接中指定的协调者发送带事件 ID、确定版本、证据和未完义务
-的回报。发送成功、明确 ACK、实际完成分别记录；没有 ACK 就保留负责人、恢复入口
-和有界重试/下一检查条件，不能只在自己的最终回复中宣布交付。没有交付授权时报告
-ready-for-review 并等待，通知不授予提交、开 PR、合并或发布权限。
-协调者在恢复、接到结果或状态更新、准备结束本轮、合并前及 head 变化后的活动检查点，
-先读任务摘要和收据，按接收分类归并已经到达的积压，再决定是否核对 GitHub PR/head。
-已被终态证据覆盖的事件默认只留本地处置记录，不新增查询、派发、测试、消息/ACK 或
-用户完成汇报；异 ID 同结果也如此。状态未知、矛盾、新职责或用户主动询问才触发必要
-核对；实际审阅、合并和新 head 的验证门槛仍须满足。发现漏报的 PR 要按其当前职责
-接收并核验证据；旧 head 验收不证明
-新 head 已完成。完整触发点见
-[`issue-workflow`](.agents/skills/shared/issue-workflow/references/coordination.md#delivery-reporting-and-coordinator-reconciliation)，
-收据、去重、乱序和恢复规则见
-[`agent-communication`](.agents/skills/shared/agent-communication/SKILL.md#delivery-events-and-recovery)。
-会话未运行时不承诺持续感知；下次活动检查点恢复，不新增常驻轮询。
-任务摘要保留最终版本、已覆盖结果、完成或经 ACK 转移的职责、风险及证据入口，随
-现有收据迁移，并在协调者状态中登记可恢复路径。迟到失败、未转移职责和同 ID 内容
-冲突必须保留并归并实际增量；用户真正的新指令不受事件去重影响，旧消息里的授权
-也不成为新授权。客户端若仍启动空转 turn 或要求可见回复，应单独记录这一限制；
-本协议不修改底层消息队列，也不承诺隐藏通知。
-
-协调者和执行者在同一 checkout 上验收前，按
-[`验收写入责任`](.agents/skills/shared/issue-workflow/references/acceptance.md#acceptance-write-responsibility)
-登记确定版本（含未提交输入）、负责人、相关写入者、保护路径及允许的输出。所有
-相关写入者明确确认暂停后才开始；验收可以写约定的日志和产物，只读评审照常进行。
-独立不可变快照保留来源与隔离证据，无需冻结开发 checkout。新修改要求、漂移、
-失联或重启都不能默默解冻：先结束或作废旧验收，确认运行停止或隔离，再明确归还
-写入责任并由接收方确认。超时不是授权，前后相同 HEAD 也不能排除中途修改后恢复。
-
-按 [`消息节奏`](.agents/skills/shared/agent-communication/SKILL.md#message-cadence)
-及时发送关键交接、失败和影响对方下一步的变更；同一检查点、同一版本的结果与
-待办合并，普通进度只记本地。收据可以捎带在有内容的消息里，但依赖该交接的动作
-仍须等待明确 ACK；ACK 不再要求 ACK，重复事件只在发送方仍有待确认义务时返回
-已有收据。不循环催问或心跳，等待期间继续独立工作。
-[`场景审阅`](.agents/skills/shared/agent-communication/references/acceptance-scenarios.md)
-覆盖失败分支，不能替代授权双方真实暂停、验收、归还及合并结果消息的运行证据。
-
-PR 描述应说明改了什么、为什么改、验收和 CI 要求的每项检查的命令与结果，以及
-顺带修复的相关缺陷；只有维护者本人才能完成的步骤写成具体阻塞，说明维护者要做
-什么。真实运行、构建和发布证据放在 Issue 或 PR 中，不靠 agent 的自述代替。
-
-Issue 的 Dispatch 段记录派出这个 session 的 agent、provider、model 和 effort。
-普通测试、回归检查、文档和机械改动默认用最便宜的 token 来源和模型；只有改动
-直接涉及昂贵 provider 的请求格式、权限、模型能力或真实行为时才使用它。廉价
-运行仍然必须是真实 provider-backed 运行，不能替代验收需要的能力验证；计划
-和 PR 说明每次运行的 agent、provider、model 和 effort、证明了什么、为什么必须
-跑，换掉其中任何一项都按 re-dispatch 记录。规则见
-`.agents/memory/shared/provider-cost-routing.md`，派出步骤见
-`.agents/skills/shared/issue-workflow/` 的 “Dispatch by difficulty”。
+- 多人协作或存在跨任务依赖时，按[协调流程](.agents/skills/shared/issue-workflow/references/coordination.md)
+  区分实现与验收依赖、明确负责人。协调者在 dev 处理集成冲突。
+- 向其他会话交接时，按[通信约定](.agents/skills/shared/agent-communication/SKILL.md)
+  核实接收对象、授权和回执。只有其他会话能改动验收输入时才需要
+  [协调写入](.agents/skills/shared/issue-workflow/references/acceptance.md)。
+- PR 说明用户可见的变化、验证结果和剩余风险。按[合并流程](.agents/skills/shared/issue-workflow/references/merge.md)
+  核对证据与批准。涉及模型调用时才按[成本约定](.agents/memory/shared/provider-cost-routing.md)
+  选择能够验证目标能力的模型。
 
 选择派出 Issue worktree 时，使用 Herdr 的原生 worktree 命令从声明目标
 （默认 `dev`，子任务可用已声明的父集成目标）创建 Issue branch，并在新 pane
 启动独立的 coding-agent session。不要在当前 agent 窗口
-直接 `git switch -c`。新 session 的第一步是运行 setup；父 session 可用下面的命令
+直接 `git switch -c`。每个 worktree 只需初始化一次。将 `worktree` 设为 Herdr 返回的路径后，父 session 可用下面的命令
 生成包含 Issue 链接、分支、读取范围和验收要求的初始 prompt：
 
 ```bash
-bash .agents/scripts/shared/new-agent-prompt.sh 123 fix/issue-123-example
+bash .agents/scripts/shared/new-agent-prompt.sh --worktree "$worktree" 123 fix/issue-123-example
 ```
 
 第三个可选参数指定已声明的 PR 目标，省略时为 `dev`；该参数不授予创建、提交或
@@ -120,7 +74,7 @@ bash .agents/scripts/shared/new-agent-prompt.sh 123 fix/issue-123-example
 不从显示名推断，也不为改名移动 worktree；完整示例见 `issue-workflow` 的
 “Task names and identifiers”。只调整本 Issue 管理的会话。
 
-Herdr 不可用时应报告阻塞，不能改用当前窗口直接实现。
+已要求隔离的任务在 Herdr 不可用时报告阻塞。直接在 dev 开发无需 Herdr。
 
 ## 维护一个版本
 
@@ -286,7 +240,8 @@ not-probed`。任何输出都不包含凭据值；格式和检查见
 事实。两个目录的 `AGENTS.md` 只包含规则和简短索引；正文按主题拆成独立 Markdown
 文件，放入 `shared/` 或 `project/`，并使用对应的 `entry-template.md` front
 matter。新增或迁移条目时以 `content-registry.yaml` 为身份、归属、生命周期和摘要的唯一权威，
-用 `check-development.sh --write-indexes` 生成分组索引；正文只维护内容来源、日期和适用范围。
+索引变化时用 `check-development.sh --write-indexes` 重新生成。修改历史用 `git log -1 -- <路径>`
+查询，已有 `updated` 只代表历史记录。知识的观察日期和刷新条件仍按来源维护。
 六类目录、命名例外和 schema 2 格式见 `.agents/AGENTS.md`。registry 只记录当前状态：
 没有旧清单、采纳快照或迁移表，历史在 Git 与各 release tag 里。升级支持的最老来源写在
 `minimum_upgrade_source`；更老的仓库用 `template-adoption` 重新采用，而不是回放历史。
@@ -294,8 +249,11 @@ matter。新增或迁移条目时以 `content-registry.yaml` 为身份、归属�
 
 ## 分支模型与仓库可见性
 
-模板采用 `dev` 集成、`main` 发布的双分支模型。在本地 `main` 分支运行 setup 时会初始化集成分支；设置 `CI=true`、`GITHUB_ACTIONS=true` 或 `SKIP_BRANCH_INIT=1` 可跳过。初始化和诊断使用 `BRANCH_MODEL_REMOTE`（默认 origin）及 `BRANCH_MODEL_BRANCH`（默认 dev），GitHub 设置针对所选 remote 的唯一 push URL；也可以
-显式运行 `bash .agents/scripts/shared/init-branches.sh`。诊断会报告缺失项和修复命令。
+模板采用 `dev` 集成、`main` 发布。所有分支上的 `setup-worktree.sh` 都只准备本地环境。
+需要建立分支模型时，维护者先确认仓库可见性、目标分支和推送权限，再从预期起点执行
+`bash .agents/scripts/shared/init-branches.sh`。该命令会创建缺失的集成分支、推送到远端，
+并用已登录的 `gh` 设置 GitHub 默认分支。初始化和诊断使用 `BRANCH_MODEL_REMOTE`
+和 `BRANCH_MODEL_BRANCH`（默认 `origin/dev`），目标是所选 remote 的唯一推送地址。
 
 采用模板时优先选择 **Private**，直到产品、筛选记录和实验结果准备公开。公开前
 检查凭据、私有数据、Issue/PR 内容、日志和本机路径；模板仓库本身是公开的，向它
@@ -339,6 +297,7 @@ bash .agents/scripts/shared/diagnose-environment.sh
 bash .agents/scripts/shared/inspect-state.sh
 ```
 
+先激活已安装检查依赖的项目环境，确保测试创建的仓库也能通过 PATH 找到同一套 Python。
 模板仓库自己的脚本测试是 `.agents/tests/project/test_template_*.py`（只属于模板，下游
 不复制）：
 
@@ -364,9 +323,9 @@ TEMPLATE_COMMAND_DIR=/path/to/derived/.agents/scripts/shared \
 合并和发布以本地检查为门禁：上述检查和初始化 `setup-worktree.sh` 是本仓库的
 `issue-workflow` `<LOCAL_CHECK>`。CI 的实际步骤见 `.github/workflows/template-check.yml`：
 它安装检查依赖、检查 shell 与 registry、运行 setup、diagnose 和模板测试并获取 tags；
-本地还运行 `inspect-state.sh`。两者结果分别记录。有 PR 时协调者在适用的 checkout 对 PR 最新提交运行检查，把提交
-SHA、每条命令的结果和 CI 状态（通过、失败、没运行）写成 PR 评论；发布 PR（`dev`
-→ `main`）也一样。本地检查全部通过并经维护者批准即可合并，CI 只在 PR 上标记，
+本地还运行 `inspect-state.sh`。有 PR 时，协调者按[合并流程](.agents/skills/shared/issue-workflow/references/merge.md)
+核实最新提交上的完整本地结果。版本、输入、环境和命令都能核实的有效结果可以复用，
+其余补跑。集成后的检查和发布验收照常执行。本地检查全部通过并经维护者批准即可合并，CI 只在 PR 上标记，
 不等它，也不因它没运行（例如 Actions 因计费不能启动）而停下；CI 失败而本地通过
 时写进评论和报告，由维护者决定要不要查。
 

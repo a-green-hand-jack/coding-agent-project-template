@@ -360,7 +360,7 @@ def validate(root, data):
     ids = {}
     paths = {}
     for e in entries:
-        for key in ('id', 'path', 'kind', 'scope', 'owner', 'summary', 'status', 'source', 'updated'):
+        for key in ('id', 'path', 'kind', 'scope', 'owner', 'summary', 'status', 'source'):
             if not e.get(key):
                 fail(f'entry {e.get("path")}: missing {key}; use unknown for unavailable history')
         eid, path = e.get('id'), e.get('path', '')
@@ -378,7 +378,7 @@ def validate(root, data):
             fail(f'missing adaptation: {path}')
         if e.get('kind') == 'knowledge' and not e.get('refresh_after'):
             fail(f'missing refresh_after: {path}')
-        if e.get('updated') != 'unknown' and not re.fullmatch(r'\d{4}-\d{2}(?:-\d{2})?', str(e.get('updated'))):
+        if e.get('updated', 'unknown') != 'unknown' and not re.fullmatch(r'\d{4}-\d{2}(?:-\d{2})?', str(e.get('updated'))):
             fail(f'invalid updated (do not invent a day): {path}')
         for key in ('retention', 'retention_reason'):
             if key in e:
@@ -403,7 +403,10 @@ def validate(root, data):
     def visible(path):
         relative = path.relative_to(root).as_posix()
         return any(p == relative or p.startswith(relative + '/') for p in files)
-    managed = [p for p in files if any(p.startswith(x) for x in data.get('managed', ['.agents/'])) or any(rank(p,e.get('path','')) for e in entries)]
+    registered = {p for p in paths if isinstance(p, str)}
+    prefixes = tuple(data.get('managed', ['.agents/'])) + tuple(p for p in registered if p.endswith('/'))
+    patterns = [p for p in registered if not p.endswith('/') and any(c in p for c in '*?[')]
+    managed = [p for p in files if p.startswith(prefixes) or p in registered or any(rank(p, g) for g in patterns)]
     live = [p for p in managed if (root/p).exists() or (root/p).is_symlink()]
     errors.extend(skill_frontmatter_errors(root, live, entries))
     errors.extend(markdown_link_errors(root, live))

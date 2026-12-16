@@ -49,9 +49,12 @@ record or standalone script. `default_scope` preserves upgrade semantics; it
 never makes an unregistered tracked file pass validation.
 
 Schema 2 entries require stable `id`, `path`, `kind`, `scope`, `owner`, `summary`,
-`status`, `source`, `updated`, plus adaptation/refresh/replacement fields as
-applicable. IDs are allocated once and survive renames. Unknown historical
-metadata is `unknown`; preserve partial dates. Registry owns paths, ownership,
+`status`, `source`, plus adaptation/refresh/replacement fields as applicable.
+Use Git for edit history. Legacy `updated` dates are optional historical
+observations. Do not refresh them on edits or add placeholders. Observation
+dates and refresh conditions on knowledge records still apply.
+IDs survive renames. Use `unknown` for missing required history and preserve
+partial dates. Registry owns paths, ownership,
 lifecycle, summaries and replacement IDs. Body frontmatter owns content-specific
 sources, observation dates and applicability; do not duplicate registry fields.
 Generated marked indexes in group AGENTS derive from registry; never hand-edit
@@ -109,10 +112,10 @@ Read inbound links and replacement chains before distilling content. Keep unique
 reasons and historical evidence; transfer procedures to skills and current facts
 to knowledge, then route to them from AGENTS. Never delete by filename similarity.
 
-Run `bash .agents/scripts/shared/check-development.sh`; regenerate marked indexes
-with `--write-indexes`. Run `bash .agents/scripts/shared/check-shells.sh` to check
-all nested Shell files. Update callers, imports, test discovery, CI and
-adoption/upgrade references together. See `project-memory-governance` for the
+For development content, run `bash .agents/scripts/shared/check-development.sh`.
+Use `--write-indexes` only when index content changes. For Shell changes run
+`bash .agents/scripts/shared/check-shells.sh`. Update affected callers, imports,
+test discovery, CI and adoption/upgrade references together. See `project-memory-governance` for the
 workflow and the project's declared local check (the issue-workflow
 `<LOCAL_CHECK>` slot) for local acceptance.
 

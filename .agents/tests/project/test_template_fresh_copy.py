@@ -72,10 +72,15 @@ class CopiedRepositoryTests(unittest.TestCase):
         self.assertNotIn("FAILED", output)
         self.assertNotIn("the release tags are missing", output)
 
-    def test_the_test_move_history_skips_instead_of_failing(self) -> None:
-        result = self.run_tests("-v", "test_template_development.DevelopmentContractTests"
-                                ".test_normalized_test_discovery_does_not_shrink")
-        output = result.stdout + result.stderr
-        self.assertEqual(result.returncode, 0, output)
-        self.assertIn(SKIPPED, output)
-        self.assertNotIn("no release tag records the historical migration map", output)
+    def test_discovery_detects_a_case_lost_in_a_non_package(self) -> None:
+        test = "test_template_development.DevelopmentContractTests.test_current_template_cases_are_discoverable"
+        directory = self.copy / ".agents/tests/project/nested"
+        directory.mkdir()
+        (directory / "test_template_example.py").write_text(
+            "import unittest\nclass Example(unittest.TestCase):\n    def test_example(self): pass\n")
+        result = self.run_tests(test)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("nested.test_template_example.Example.test_example", result.stderr)
+        (directory / "__init__.py").touch()
+        result = self.run_tests(test)
+        self.assertEqual(result.returncode, 0, result.stderr)

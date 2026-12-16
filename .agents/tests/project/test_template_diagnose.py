@@ -122,12 +122,19 @@ esac
         self.assertNotIn("refs/heads/dev", git("show-ref", cwd=self.root))
         self.assertNotIn("refs/heads/dev", git("ls-remote", origin, cwd=self.root))
 
-    def test_setup_fails_when_github_default_branch_cannot_be_set(self):
+    def test_setup_on_main_leaves_branches_and_github_untouched(self):
         git("switch", "main", cwd=self.root)
         git("merge", "--ff-only", "feat/adopt-template", cwd=self.root)
+        self.env.pop("SKIP_BRANCH_INIT", None)
+        (self.bin_dir / "gh").write_text("#!/bin/sh\ntouch gh-called\nexit 1\n")
+        before = git("show-ref", cwd=self.root)
+        remote = git("ls-remote", "origin", cwd=self.root)
         result = self.run_script("setup-worktree.sh")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertNotIn("worktree initialized", result.stdout)
+        self.assertEqual(git("ls-remote", "origin", cwd=self.root), remote)
+        self.assertEqual(git("show-ref", cwd=self.root), before)
+        self.assertFalse((self.root / "gh-called").exists())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / ".project/home").is_file())
 
     def test_branch_checks_warn_before_dev_exists(self) -> None:
         result = self.run_script("diagnose-environment.sh")
@@ -148,7 +155,6 @@ esac
     def test_branch_checks_fail_on_main_without_dev(self) -> None:
         git("switch", "-q", "main", cwd=self.root)
         git("merge", "-q", "--ff-only", "feat/adopt-template", cwd=self.root)
-        self.env["SKIP_BRANCH_INIT"] = "1"
         self.assertEqual(self.run_script("setup-worktree.sh").returncode, 0)
         result = self.run_script("diagnose-environment.sh")
         self.assertEqual(result.returncode, 1, result.stdout)

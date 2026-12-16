@@ -150,7 +150,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -162,7 +161,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/content-registry.yaml
@@ -185,7 +183,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -197,7 +194,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/execution/project/AGENTS.md
@@ -208,7 +204,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -220,7 +215,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/execution/shared/AGENTS.md
@@ -231,7 +225,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -243,7 +236,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/AGENTS.md
@@ -254,7 +246,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -266,7 +257,6 @@ entries:
     summary: "Keep the directory rules and indexes; destination facts belong under shared/ or project/."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/entry-template.md
@@ -277,7 +267,6 @@ entries:
     summary: "Reusable record shape; keep the destination source, scope and refresh condition accurate."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/ENTRY_TEMPLATE.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/project/AGENTS.md
@@ -288,7 +277,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/project/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -300,7 +288,6 @@ entries:
     summary: "Machine, provider, version and benchmark facts owned by the destination."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/shared/AGENTS.md
@@ -311,7 +298,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -323,7 +309,6 @@ entries:
     summary: "Reusable sourced facts with a refresh condition; adapt sources before reuse."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/shared/agent-session-messaging.md
@@ -372,7 +357,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -384,7 +368,6 @@ entries:
     summary: "Keep the directory rules and indexes; destination records belong under shared/ or project/."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/memory/entry-template.md
@@ -395,7 +378,6 @@ entries:
     summary: "Reusable record shape; keep the destination source and scope accurate."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/ENTRY_TEMPLATE.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/AGENTS.md
@@ -406,7 +388,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/project/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -418,7 +399,6 @@ entries:
     summary: "Decisions owned by the destination repository; never copy wholesale."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/harvest-decisions.md
@@ -452,7 +432,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -464,7 +443,6 @@ entries:
     summary: "Reusable durable decisions; adapt paths and commands before reuse."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/docker-objects-prefixed-and-removed.md
@@ -661,7 +639,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -673,7 +650,6 @@ entries:
     summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/project/AGENTS.md
@@ -684,7 +660,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -696,7 +671,6 @@ entries:
     summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/AGENTS.md
@@ -707,7 +681,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -719,7 +692,6 @@ entries:
     summary: "Adopt the template's scripts unchanged and preserve lifecycle boundaries."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/diagnose-environment.sh
@@ -742,7 +714,6 @@ entries:
     summary: "Initialize the declared dev/main branch model."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/init-branches.sh"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -766,7 +737,6 @@ entries:
     summary: "Migrate and verify owned state and asset links before worktree retirement."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/migrate-assets.sh"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -802,7 +772,6 @@ entries:
     summary: "Initialize worktree-local state, asset links and project setup."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/setup-worktree.sh"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -814,7 +783,6 @@ entries:
     summary: "Check retirement preconditions and migrate local state."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/teardown-worktree.sh"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -838,7 +806,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -850,7 +817,6 @@ entries:
     summary: "The directory is reusable as a layout; its non-shared contents are local."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/skills/project/AGENTS.md
@@ -861,7 +827,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -873,7 +838,6 @@ entries:
     summary: "The directory is reusable as a layout; its non-shared contents are local."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/skills/project/template-harvest/
@@ -884,7 +848,6 @@ entries:
     summary: "Maintainer procedure that collects settled downstream practice; keep it in the template repository and never copy it downstream."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/template-harvest/SKILL.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/AGENTS.md
@@ -907,7 +870,6 @@ entries:
     summary: "The directory is reusable as a layout; its non-shared contents are local."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/agent-communication/
@@ -941,7 +903,6 @@ entries:
     summary: "Use the project's public CLI instead of ad-hoc wrappers."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/cli-first-operations/SKILL.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/credential-setup/
@@ -952,7 +913,6 @@ entries:
     summary: "Set up declared project credentials without copying logins or exposing values."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/credential-setup/SKILL.md"}
-    updated: unknown
     optional: true
     supersedes: []
     superseded_by: []
@@ -1060,7 +1020,6 @@ entries:
     summary: "Adapt the canonical template URL, labels and upstream Issue fields."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/template-feedback/SKILL.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1072,7 +1031,6 @@ entries:
     summary: "Adapt current and target release tags, local conflicts and migration evidence."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/template-upgrade/SKILL.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1084,7 +1042,6 @@ entries:
     summary: "Create, verify and retire isolated worktrees after responsibility and state handoff."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/worktree-lifecycle/SKILL.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1096,7 +1053,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/AGENTS.md"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1108,7 +1064,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/AGENTS.md
@@ -1119,7 +1074,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1131,7 +1085,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_agent_communication.py
@@ -1219,7 +1172,6 @@ entries:
     summary: "Template-only regression checks for upgrade."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/tests/test_template_upgrade.py"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_upgrade_release.py
@@ -1241,7 +1193,6 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"issue": 133}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1253,7 +1204,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"issue": 133}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .dockerignore
@@ -1277,7 +1227,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".env.example"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/writing.py
@@ -1418,7 +1367,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/ISSUE_TEMPLATE/bug.yml"}
-    updated: unknown
     supersedes: []
     upgrade: review
     superseded_by: []
@@ -1430,7 +1378,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/ISSUE_TEMPLATE/feature.yml"}
-    updated: unknown
     supersedes: []
     upgrade: review
     superseded_by: []
@@ -1442,7 +1389,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/PULL_REQUEST_TEMPLATE.md"}
-    updated: unknown
     supersedes: []
     upgrade: review
     superseded_by: []
@@ -1454,7 +1400,6 @@ entries:
     summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/coordination-flow.mmd"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .github/release-examples/coordination-flow.png
@@ -1465,7 +1410,6 @@ entries:
     summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/coordination-flow.png"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .github/release-examples/mermaid.json
@@ -1476,7 +1420,6 @@ entries:
     summary: "Small versioned diagram source and static image for RELEASE_EXAMPLE.md; human documentation assets, not product inputs or downstream payload."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/release-examples/mermaid.json"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .github/workflows/template-check.yml
@@ -1487,7 +1430,6 @@ entries:
     summary: "Hosted CI for the template checks."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".github/workflows/template-check.yml"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1500,7 +1442,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".gitignore"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: AGENTS.md
@@ -1523,7 +1464,6 @@ entries:
     summary: "Recreate as a relative symlink to AGENTS.md; never duplicate its content."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "CLAUDE.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: DEV.md
@@ -1534,7 +1474,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "DEV.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: DEVELOPMENT_WRITING_EXAMPLE.md
@@ -1556,7 +1495,6 @@ entries:
     summary: "Replace the base image and entrypoint; keep development-plane files out of the build context."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "Dockerfile"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1569,7 +1507,6 @@ entries:
     summary: "Human entry point: keep the quick start and the directory table, delete the template's own starting steps and version instructions, and rewrite the opening section for the project."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "README.md"}
-    updated: unknown
     adaptation: "Keep the quick start and the directory table; delete the template's starting steps (now in RELEASE_NOTES.md under `## Starting from this template`) and the version instructions; rewrite the opening section for the project's own product. Upgrade reports the release's diff and never rewrites this file."
     upgrade: review
     supersedes: []
@@ -1582,7 +1519,6 @@ entries:
     summary: "Chinese project-specific draft for v0.1.20 through PR 114; a human-facing example, not release history or downstream shared guidance."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "RELEASE_EXAMPLE.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: RELEASE_NOTES.md
@@ -1604,7 +1540,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "USER.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: assets/.gitkeep
@@ -1615,7 +1550,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "assets/.gitkeep"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: assets/MANIFEST.yaml
@@ -1626,7 +1560,6 @@ entries:
     summary: "Keep the schema, then register the destination project's actual assets."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "assets/MANIFEST.yaml"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1638,7 +1571,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "assets/README.md"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: install.sh
@@ -1649,7 +1581,6 @@ entries:
     summary: "Replace the installation policy and retain a stable public installer entrypoint."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "install.sh"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1662,7 +1593,6 @@ entries:
     summary: "Replace project metadata and dependencies; keep the package boundary under the product tree (src/ by default)."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "pyproject.toml"}
-    updated: unknown
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1675,7 +1605,6 @@ entries:
     summary: "Repository-owned content; preserve during template upgrades."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": "src/.gitkeep"}
-    updated: unknown
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/content_registry.py

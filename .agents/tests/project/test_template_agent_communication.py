@@ -56,16 +56,15 @@ class AgentCommunicationFixtures(unittest.TestCase):
         self.assertIn("ESC[2m", SKILL)
 
     def test_stalled_send_requires_inspection_and_persistence(self) -> None:
-        self.assertIn("do not resend blindly", SKILL)
+        self.assertIn("agent_prompt_stalled", WORKFLOW)
+        self.assertIn(".project/state/", SKILL)
         self.assertIn("herdr agent get", SKILL)
         self.assertIn("herdr agent read <TARGET> --source visible", SKILL)
-        self.assertIn("persist the exact failure", SKILL)
 
     def test_all_agents_have_transport_and_confirmation_rules(self) -> None:
         for agent in ("Codex", "Claude Code", "Pi"):
             with self.subTest(agent=agent):
                 self.assertIn(agent, SKILL)
-        self.assertIn("Confirmation means", SKILL)
         self.assertIn("transport", SKILL)
         self.assertIn("target", SKILL)
         self.assertIn("status-before", SKILL)
@@ -73,9 +72,7 @@ class AgentCommunicationFixtures(unittest.TestCase):
 
     def test_handoff_and_workflow_link_the_same_protocol(self) -> None:
         self.assertIn("agent-communication/SKILL.md", PROMPT)
-        self.assertIn("transport, target session/thread and confirmation result", PROMPT)
         self.assertIn("agent-communication", WORKFLOW)
-        self.assertIn("Do not blind-retry a stall", WORKFLOW)
 
 
 def meaning(event: dict, *exclude: str) -> str:
@@ -354,11 +351,9 @@ class BacklogReconciliationFixtures(unittest.TestCase):
         self.assertEqual(model.summary["confirmations"], [])
 
     def test_generated_handoff_and_workflow_use_receive_gate(self) -> None:
-        self.assertIn("Classify received backlog before queries, replies or dispatch", PROMPT)
+        self.assertIn("receive-time classification", PROMPT)
         coordination = REPOSITORY / ".agents/skills/shared/issue-workflow/references/coordination.md"
         self.assertIn("receive-and-reconcile-before-acting", coordination.read_text(encoding="utf-8"))
-        self.assertIn("zero new GitHub", PROMPT)
-        self.assertIn("forced client replies", PROMPT)
 
 
 if __name__ == "__main__":

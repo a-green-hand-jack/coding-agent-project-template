@@ -27,27 +27,19 @@ human 不必反复讲述上下文。它交付可复用、可升级的规则、sk
 
 ## 快速开始
 
-前置条件：Git；`gh` 已登录，仓库已有 `origin`（在 `main` 上首次运行 setup 会幂等
-创建并推送 `dev`，把 GitHub 默认分支设为 `dev`，见 `DEV.md` 的“分支模型与仓库可见性”）；
-检查命令需要 Python 3 和 PyYAML、markdown-it-py（`.project/venv`、`.venv` 或 `AGENTS_PYTHON`
-指定的解释器，见下面“这个项目怎么跑”里的验证命令）。
+本模板的本地初始化需要 Bash 和 Git。每个 worktree 运行一次，之后按产品的开发说明工作。
 
 ```bash
-bash .agents/scripts/shared/setup-worktree.sh   # 每个 worktree 一次
-bash .agents/scripts/shared/check-development.sh
-bash .agents/scripts/shared/check-shells.sh
+bash .agents/scripts/shared/setup-worktree.sh
 ```
 
-本地在 `main` 上执行 setup 会调用分支初始化；初始化命令失败时 setup 返回非零；缺少 `gh` 时会提示 Git 分支已就绪、GitHub 默认分支待设置。
-用 `BRANCH_MODEL_REMOTE` 和 `BRANCH_MODEL_BRANCH` 选择目标（默认 `origin/dev`），
-也可单独运行 `bash .agents/scripts/shared/init-branches.sh`。`diagnose-environment.sh` 报告
-缺失的工具和修复命令。
+维护模板时使用下方验证命令。新仓库如需创建并推送集成分支、设置 GitHub 默认分支，
+由维护者单独执行[分支初始化](DEV.md#分支模型与仓库可见性)。
 
 ## 这个项目怎么跑
 
 产品树是 `src/`：产品代码、正式配置和 public entrypoint 都放在这里，包清单只从这里
-收集。现在树里只有 `src/.gitkeep`；放入产品后，把上面的检查命令换成产品的 run/build
-命令，并在 `USER.md` 写用户入口、配置和故障处理。
+收集。现在树里只有 `src/.gitkeep`；放入产品后，在快速开始里写明产品的构建和运行命令，并在 `USER.md` 写用户入口、配置和故障处理。
 
 根目录有三个可选骨架。需要时替换成真的，不需要时删除，并在 adoption/upgrade 的迁移
 地图记录取舍：
@@ -68,7 +60,7 @@ Git 忽略的 `.project/`（`state/`、`runs/`、`artifacts/`、`manifest/`）�
 ```bash
 bash .agents/scripts/shared/check-development.sh   # registry、链接、skill 前置段和索引
 bash .agents/scripts/shared/check-shells.sh        # .agents/ 下 Shell 语法
-.project/venv/bin/python -m unittest discover -s .agents/tests/project -p 'test_template_*.py'
+PATH="$PWD/.project/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s .agents/tests/project -p 'test_template_*.py'
 ```
 
 检查器以隔离模式运行 Python，依赖装进 `.project/venv` 或 `.venv`，或用 `AGENTS_PYTHON` 指向已装

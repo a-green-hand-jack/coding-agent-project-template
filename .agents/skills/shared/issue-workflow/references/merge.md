@@ -4,17 +4,12 @@
 
 ### PR readiness gate
 
-Before asking for approval or merge, the coordinator checks the delivery
-events and GitHub state at the [reconciliation checkpoint](coordination.md#delivery-reporting-and-coordinator-reconciliation), then checks the
-evidence in order: implementation result and local acceptance; `git status` and
-`git diff --stat`; commit SHA and parent; `git push` result plus the remote head;
-PR base/head, Issue closing reference and changed-file scope; local check
-results on that exact head; CI state read once; review approval; merge result;
-post-merge target pull and local checks; and close-out receipt. Record each
-item as `pass`, `fail` with its output, or `blocked` with the maintainer-only
-action. Do not label a PR ready from an agent report, a stale check, or a
-commit that was not pushed. A failed item stops the gate and sends the exact
-evidence back to the Issue session or maintainer.
+Before requesting review, reconcile any [delivery events](coordination.md#delivery-reporting-and-coordinator-reconciliation).
+Check status and diff against the Issue, the closing reference, pushed commit
+and parent, PR base and latest remote head. Verify the acceptance evidence
+for that head. Report missing evidence to the implementer.
+Record approval, merge, integrated checks and any applicable close-out as
+they happen. Reuse the PR evidence without copying it into another ledger.
 
 The coordinator merges the PRs of the Issue it claimed into `<TARGET_BASE>`. PRs of
 several coordinators may be open at once and conflict, for example when each
@@ -38,24 +33,24 @@ moved, go back to step 2.
    visible on the PR or the Issue; without it, do not merge and report.
    `mergeable` `UNKNOWN` means GitHub is still computing it; query again.
 
-   Run the full `<LOCAL_CHECK>` merge gate even if focused development checks
-   passed. CI cannot replace it. A product-only diff can pass on existing
-   evidence from these checks. Require test or documentation edits only for
-   a specific gap or project requirement (see `engineering-change`).
-   If no issue worktree exists, inspect
-   the PR's exact latest head in an already authorized, safe checkout or an
-   independently immutable snapshot, protect its inputs as specified in
-   [Acceptance write responsibility](acceptance.md#acceptance-write-responsibility), and
-   run the same gate there. Do not create an unauthorized worktree merely for
-   review. When an issue worktree exists, locate `<worktree>` as in Close-out
-   step 1, confirm it is at the PR's latest commit
-   (`git -C <worktree> fetch origin` and compare `git -C <worktree> rev-parse HEAD`
-   with `gh pr view <PR> --repo <REPO> --json headRefOid --jq .headRefOid`;
-   if they differ, `git -C <worktree> merge --ff-only origin/<branch>` only after
-   any prior acceptance has ended and write responsibility is returned).
-   Establish [Acceptance write responsibility](acceptance.md#acceptance-write-responsibility)
-   before running `<LOCAL_CHECK>` there; explicitly return it after the checks
-   stop, including on failure. Leave one comment on the PR with:
+   Require the full `<LOCAL_CHECK>` on the exact latest PR head. Focused
+   development checks and hosted CI cannot replace it. Require test or
+   documentation edits only for a specific gap or project requirement.
+
+   Inspect existing local results first. Credit a passing command only when
+   the recorded SHA matches GitHub's head, the command, protected inputs and
+   relevant environment match, and the result is inspectable and still valid.
+   A matching SHA alone cannot prove this. Rerun any missing, failed, uncertain,
+   stale or explicitly independent check. A new head requires the full gate.
+   Integration, pre-merge and release checks keep their own requirements.
+
+   For any run, locate the verified worktree as in [Close-out](close-out.md)
+   or use an authorized checkout or immutable snapshot of the PR head.
+   Confirm HEAD against `gh pr view <PR> --repo <REPO> --json headRefOid`.
+   If behind, fast-forward only after prior acceptance ends and write
+   responsibility returns. Protect [acceptance inputs](acceptance.md) and
+   explicitly return shared write responsibility even on failure.
+   Leave one PR comment linking existing evidence and identifying:
 
    - the commit SHA the checks ran on;
    - each command and its result (pass, or fail with the failing output);
@@ -69,9 +64,9 @@ moved, go back to step 2.
    comment and in the report to the maintainer, who decides whether to open an
    Issue to look into the difference. A new head after a push needs this step
    again.
-3. Run `<PRE_MERGE_GATE>` when defined against the same protected checkout or
-   immutable snapshot used for the PR head. If a worktree exists, locate it as
-   in Close-out step 1 and run `(cd <worktree> && <PRE_MERGE_GATE>)`.
+3. Run `<PRE_MERGE_GATE>` when defined against the protected PR head or
+   its immutable snapshot, even if all local check results were reusable.
+   Apply the same input protection as in step 2 for the duration of this run.
    - Passing: continue.
    - Failing: **do not merge.** Report the output. Arrange a fix with the
      responsible implementer under current authorization, then re-check the

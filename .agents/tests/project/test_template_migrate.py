@@ -741,7 +741,8 @@ class HandoffPrompt(unittest.TestCase):
         self.assertIn("Worktree: /tmp/worktrees/issue-7 (already created from integration/issue-6;"
                       " do not create another worktree or branch)", result)
         self.assertIn("Work only in that worktree", " ".join(result.split()))
-        self.assertIn("Start in that worktree and run", result)
+        self.assertIn(".project/home", result)
+        self.assertNotIn("\n  bash .agents/scripts/shared/setup-worktree.sh\n", result)
         self.assertNotIn("verify it", result)
         self.assertIn("PR target: integration/issue-6", result)
 
