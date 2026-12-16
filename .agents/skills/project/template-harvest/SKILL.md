@@ -148,7 +148,8 @@ not a smaller adopter; read that repository's directories one by one instead.
    template's own marker:
    `sed -n '/^template:/,/^[^[:space:]]/p' .agents/content-registry.yaml`.
    `git fetch --tags origin` so every release tag is available locally.
-2. List each owner's repositories:
+2. Create this run's directory with `mkdir -p .project/runs/harvest-<date>`
+   using the actual date, then list each owner's repositories:
 
    ```bash
    gh repo list <owner> --limit 1000 --source --no-archived \

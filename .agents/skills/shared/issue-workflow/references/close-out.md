@@ -137,7 +137,7 @@ workspace, normally the dev checkout's.
    ```
 
    The script prints `inspect-state.sh` output (and exits 3 without migrating
-   when step 5's container check fails), then `migrate-assets.sh` copies
+   when step 5's container check fails), then `migrate-assets.sh` copies existing
    `.project/state`, `runs`, `artifacts`, `manifest` and the entries
    `.agents/scripts/project/migrate-project.rules` marks `copy` (by name or by a
    wildcard such as `plan-*.md`) into
@@ -149,9 +149,8 @@ workspace, normally the dev checkout's.
    `migration=` path. On a non-zero exit, stop, keep the worktree and report the
    full output.
 
-   Confirm from the output that the `verified:` count covers `.project/state`,
-   `runs`, `artifacts`, `manifest` and every `migrate-project.rules` entry marked
-   `copy`, and that the `assets/` section shows each asset link as `copy` or
+   Confirm the `verified:` count covers every present entry marked `copy`
+   in the migration plan and that the `assets/` section shows each asset link as `copy` or
    `same`. A `CONFLICT`, a `DIFFERS` line or a non-zero exit stops the close-out.
    This verified copy is what step 7 relies on before it removes the worktree.
 
@@ -195,8 +194,7 @@ workspace, normally the dev checkout's.
    - `git -C <dev> rev-list --count <BASE>..origin/<BASE>` is 0 (when another
      coordinator merged since step 4, repeat step 4 first);
    - `<dev>/.project/migrations/` holds this run's directory, its `verified:`
-     line covered `.project/state`, `runs`, `artifacts`, `manifest`, the `copy`
-     rules and every asset link, and no unique copy of a result remains only in
+     line covered all planned copies and every asset link, and no unique copy of a result remains only in
      the retired worktree;
    - non-rebuildable results are archived and registered, or the gap is reported.
 10. Confirm the post-delivery dependency re-evaluation from Merge step 5, also

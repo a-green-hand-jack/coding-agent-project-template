@@ -54,8 +54,10 @@ bash .agents/scripts/shared/setup-worktree.sh
 避免 coding-agent 开发面进入产品产物。
 
 运行产生的状态不写回产品树或仓库根目录：日志、receipt、构建产物和临时文件进入被
-Git 忽略的 `.project/`（`state/`、`runs/`、`artifacts/`、`manifest/`）。“验证与检查”
-命令如下，原样副本仍包含并运行模板自测，依赖模板发布历史的用例可跳过。完成采用、移除模板专属测试后，改跑本项目测试：
+Git 忽略的 `.project/`。基础初始化只建 `home` 标记和 `state/` 目录，运行记录和产物
+由写入方按需建目录。
+
+验证命令如下，原样副本仍包含并运行模板自测，依赖模板发布历史的用例可跳过。完成采用、移除模板专属测试后，改跑本项目测试：
 
 ```bash
 bash .agents/scripts/shared/check-development.sh   # registry、链接、skill 前置段和索引

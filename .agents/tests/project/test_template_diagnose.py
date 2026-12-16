@@ -122,6 +122,24 @@ esac
         self.assertNotIn("refs/heads/dev", git("show-ref", cwd=self.root))
         self.assertNotIn("refs/heads/dev", git("ls-remote", origin, cwd=self.root))
 
+    def test_setup_leaves_optional_state_to_its_writers(self):
+        state = self.root / ".project"
+        self.assertEqual((state / "home").read_text().strip(), str(self.root.resolve()))
+        self.assertTrue((state / "state").is_dir())
+        for name in ("runs", "artifacts", "manifest", "worktree.env"):
+            self.assertFalse((state / name).exists(), name)
+
+        receipt = state / "runs/example/receipt"
+        receipt.parent.mkdir(parents=True)
+        receipt.write_text("keep")
+        legacy = state / "worktree.env"
+        legacy.write_text("PROJECT_COMMIT=old\n")
+        result = self.run_script("setup-worktree.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(receipt.read_text(), "keep")
+        self.assertIn("PROJECT_COMMIT=" + git("rev-parse", "HEAD", cwd=self.root).strip(), legacy.read_text())
+        self.assertFalse((state / "manifest").exists())
+
     def test_setup_on_main_leaves_branches_and_github_untouched(self):
         git("switch", "main", cwd=self.root)
         git("merge", "--ff-only", "feat/adopt-template", cwd=self.root)

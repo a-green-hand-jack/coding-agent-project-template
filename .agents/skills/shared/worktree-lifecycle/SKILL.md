@@ -19,8 +19,9 @@ maintainer first as specified by `issue-workflow`.
 2. Enter the returned worktree and run `.agents/scripts/shared/setup-worktree.sh`.
    The parent session can generate the handoff with
    `.agents/scripts/shared/new-agent-prompt.sh ISSUE [BRANCH] [TARGET_BASE]`.
-3. Confirm the `.project/home` marker, branch, state root, output directory and
-   asset links all belong to this worktree. Do not reuse another worktree's state.
+3. Confirm the `.project/home` marker, branch, state root and any configured
+   output paths or asset links belong to this worktree. Writers create their
+   output directories when needed. Do not reuse another worktree's state.
    Verify the task-key/role/attempt mapping and actual workspace, tab, agent and
    native session names/IDs from `issue-workflow`; keep the returned path rather
    than moving the worktree to match a display name.
@@ -53,8 +54,8 @@ maintainer first as specified by `issue-workflow`.
    project hook, `.agents/scripts/project/teardown-project.sh`, runs first and may
    stop the teardown; it is the project's own precondition check, not a
    replacement for step 5. The command
-   inspects state, then copies
-   `.project/state`, `runs`, `artifacts`, `manifest`, the entries
+   inspects state, then copies the existing
+   `.project/state`, `runs`, `artifacts`, `manifest` directories, the entries
    `migrate-project.rules` marks `copy` and the untracked asset links into the
    canonical checkout, verifies each copy and prints the migration path. Confirm
    the `verified:` line covers those entries and every asset link, and that
@@ -81,8 +82,7 @@ Use the returned workspace id only after confirming it is for the Issue path
 and is not the canonical workspace. Then run the normal order: reconcile
 outstanding obligations, confirm the agent is idle/done, stop eligible project
 runs, inspect recorded processes and mounted containers, migrate and verify
-`.project/state`, runs, artifacts, manifest and
-asset links, confirm no unique copy remains, and only then run
+all present state and asset links, confirm no unique copy remains, and only then run
 `herdr worktree remove --workspace <reopened-workspace>`. Finally verify the Git
 worktree list, local branch, remote branch and canonical branch state. Never
 replace this recovery with `git worktree prune`, a raw `git worktree remove`,

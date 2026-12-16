@@ -15,6 +15,10 @@
    `bash .agents/scripts/shared/init-branches.sh`。已有分支配置的仓库无需重跑。
 3. 如果项目引用了 `issue-workflow/SKILL.md` 的旧章节，按该入口中的链接更新到
    `references/` 下对应文件。本地适配继续放在原来的 `SKILL.md` 末尾。
+4. 新工作区默认只建 `.project/home` 和 `.project/state/`。如果项目依赖预建的
+   `runs/`、`artifacts/` 或 `manifest/`，在首次写入前创建所需目录。依赖
+   `worktree.env` 的调用方改用 Git 查询，或由项目 setup hook 准备所需值。
+   现有目录不清理，旧工作区的普通 `worktree.env` 仍随 setup 刷新。
 
 ## Starting from this template
 

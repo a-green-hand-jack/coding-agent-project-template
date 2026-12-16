@@ -163,17 +163,13 @@ git bisect reset
 
 ## Worktree 生命周期
 
-每个 worktree 都是独立的工作单元，必须拥有自己的状态根、运行目录、输出目录
-和资产入口。创建 worktree 后，在其中运行：
+每个 worktree 首次运行 `bash .agents/scripts/shared/setup-worktree.sh` 时，模板只准备
+`.project/home`（当前仓库根路径）和 `.project/state/`（交接和任务文件）。
+现有普通文件 `worktree.env` 仍会刷新，新工作区直接从 Git 获取分支和提交。
 
-```bash
-bash .agents/scripts/shared/setup-worktree.sh
-```
-
-setup 会写入 `.project/home` 和 `.project/worktree.env`，创建本地状态目录，
-检查工具和资产 manifest，并记录当前 branch、commit 和路径。不要手工复用另一个
-worktree 的 `.project/`。具体项目可以提供可执行的
-`.agents/scripts/project/setup-project.sh` hook；setup 会在基础初始化后调用它。
+由写入方按需创建 `runs/`、`artifacts/` 或 `manifest/`。项目也可以用
+`.agents/scripts/project/setup-project.sh` 准备自己的路径。已配置的资产链接、
+凭据检查和项目 hook 仍会执行。各 worktree 独立保存状态。
 
 合并 PR 后不要直接删除目录。回收顺序固定为“停进程 → 迁移状态和资产 → 确认
 没有唯一副本 → 移除 worktree 和 branch”：
@@ -197,7 +193,7 @@ worktree 的 `.project/`。具体项目可以提供可执行的
    bash .agents/scripts/shared/teardown-worktree.sh --migrate-to /path/to/canonical-project
    ```
 
-   该命令会检查 ignored state、复制 `.project/state`、`runs`、`artifacts`、
+   该命令会检查 ignored state、复制已有的 `.project/state`、`runs`、`artifacts`、
    `manifest`、`migrate-project.rules` 标记 `copy` 的条目和资产软链接，逐项校验
    并写入迁移记录；它不会自动删除 worktree。校验需要 Python 3，按相对路径和
    类型核对目录项，比较普通文件内容与软链接目标；FIFO、socket 和设备节点只
@@ -209,7 +205,7 @@ worktree 的 `.project/`。具体项目可以提供可执行的
    （`NAME|ACTION|WHY`，ACTION 为 `copy`、`drop` 或 `login`），否则 teardown 会
    停下来要求决定。`NAME` 可以是 shell 通配符，一行管一类文件，例如
    `plan-*.md|copy|`；通配符不能含 `/`、不能是 `login`、不能匹配模板自己处理的
-   条目，同名的精确规则优先于通配符。模板只为自己创建的条目定规则；
+   条目，同名的精确规则优先于通配符。上述模板已覆盖的目录无需再登记；
    `setup-project.sh` hook 与工具环境创建的条目（例如 `.project/tools/<tool>/`
    和 `.project/venv/`）是项目条目，由项目写 `tools|drop|WHY`、`venv|drop|WHY`
    这样的规则，模板不替它决定是否保留。Issue session 自己的工作文件放在
